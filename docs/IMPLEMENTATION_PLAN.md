@@ -14,20 +14,22 @@ One dataset root has immutable versions and a current version pointer. Preview b
 
 | PRD requirement | Implementation target | Required evidence | Status |
 | --- | --- | --- | --- |
-| MVP-01; §6.1 | engine/validators.py; datasets upload service; React upload | Valid, malformed, encoding, size-boundary and path tests | Planned |
-| MVP-02; §6.2 | engine/profiler.py; profile API; overview | Statistics, dates, mixed types, bounded previews | Planned |
-| MVP-03 | engine/detectors.py missing rules | Counts, percentages, explicit missing tokens | Planned |
-| MVP-04 | engine/detectors.py duplicates | Exact duplicates and excess-row count | Planned |
-| MVP-05 | engine/detectors.py constants and IQR | Bounds, rare values, nulls | Planned |
-| MVP-06; §6.3 | Findings API and detail UI | All six detectors, evidence, severity, caveats | Planned |
-| MVP-07; §6.4 | engine/recommender.py | Deterministic rules, assumptions, risks, impact | Planned |
-| MVP-08; §6.5 | engine/cleaner.py; preview endpoint and dialog | Changed samples, affected rows, before/after nulls | Planned |
-| MVP-09; §6.5 | Version service and confirmation endpoint | Stale/mismatch rejection, original hash unchanged | Planned |
-| MVP-10; §6.6 | reports; download/history endpoints | CSV round trip, JSON log, human summary, formula defense | Planned |
-| MVP-11; §8 | React components/pages/CSS and charts | Loading/error/empty, keyboard, responsive, confirmation tests | Planned |
-| MVP-12; §15 | backend/tests; frontend tests | Unit/API/component/full-workflow regression suite | Planned |
-| §13–14 | Settings, private storage, bounds, safe errors, timing | Security tests and measured processing time | Planned |
-| §18–19 | README, CI, release notes, screenshots | Setup verification, build/tests, honest release limitations | Planned |
+| MVP-01; §6.1 | backend/engine/validators.py; datasets upload handlers/service; frontend Upload.jsx | test_upload.py, test_edge_cases.py, Upload.test.jsx; actual 20 MiB parser boundary | Done locally |
+| MVP-02; §6.2 | backend/engine/profiler.py; profile API; Profile.jsx/Charts.jsx | test_profiler.py; actual sample dashboard and screenshots | Done locally |
+| MVP-03 | backend/engine/detectors.py missing rules | test_detectors.py, test_profiler.py; token/count/percentage assertions | Done locally |
+| MVP-04 | backend/engine/detectors.py duplicates | test_detectors.py; browser 16→15 duplicate removal | Done locally |
+| MVP-05 | backend/engine/detectors.py constants and IQR | test_detectors.py; bounds, rare observations and caveats | Done locally |
+| MVP-06; §6.3 | Findings API and Findings.jsx | test_detectors.py, Findings.test.jsx; filter/evidence browser check | Done locally |
+| MVP-07; §6.4 | backend/engine/recommender.py | test_recommender.py; deterministic assumptions, risks and impact | Done locally |
+| MVP-08; §6.5 | engine/cleaner.py; cleaning_service.py; CleaningPreview.jsx | test_cleaner.py, test_workflow.py, CleaningPreview.test.jsx; real changed-row dialog | Done locally |
+| MVP-09; §6.5 | Version service and confirmation API | test_workflow.py, test_security.py, test_edge_cases.py; original SHA-256 unchanged | Done locally |
+| MVP-10; §6.6 | backend/reports; download/history/report API; History.jsx | test_export.py, History.test.jsx; real browser CSV download | Done locally |
+| MVP-11; §8 | React components/CSS/chart dashboard | 9 component/workflow tests; desktop/390×844 browser check; keyboard-accessible native controls/dialog | Done locally; five-user usability unverified |
+| MVP-12; §15 | backend/tests; frontend tests | 39 backend + 9 frontend tests; full API and UI regression flow | Done for documented suite |
+| §13–14 | Settings, middleware, private storage, bounds, safe errors, benchmark | test_security.py/edge/export tests; measured 3.173 s on 10,000×6 fixture | Reviewed within local boundary; hosted/load testing pending |
+| §18–19 | README, CI, test/security/API docs, screenshots | Pinned installs, tests/lint/format/build/migrations and local startup pass | Local docs/preparation Done; remote CI, demo and public repository pending |
+
+Evidence and limitations: [test report](TEST_REPORT.md), [security/deployment review](SECURITY_AND_DEPLOYMENT.md) and [current progress](PROGRESS.md). Status is scoped to the documented local environment; human success measures and public deployment are not inferred from automated tests.
 
 ## Milestones and dependencies
 

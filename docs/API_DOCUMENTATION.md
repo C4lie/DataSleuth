@@ -2,13 +2,15 @@
 
 Base path `/api/`. Local single-user API; no authentication. Development server must bind loopback. Vite forwards `/api` to Django, so no permissive CORS policy is needed.
 
-`GET /health/` → `200 {"status":"ok","service":"DataSleuth"}`.
+`GET /health/` → 200 with `status:"ok"`, `service:"DataSleuth"` and `limits` (`max_upload_bytes`, `max_rows`, `max_columns`, `max_cells`). The frontend uses the server's upload cap.
 
-`POST /datasets/upload/`: multipart field `file`; UTF-8/BOM comma CSV, default 20 MiB, 100,000 rows, 200 columns, 65,536 characters per cell. Named unique headers and at least one data row required. Returns 201: `id`, `original_filename`, `file_size`, `source_version`, `created_at`, `status`. Invalid files return 400 with `detail`. No server path is exposed.
+`POST /datasets/upload/`: one multipart field `file`; UTF-8/BOM comma CSV, default 20 MiB, 100,000 rows, 200 columns, 1,000,000 data cells, 65,536 characters per cell. Headers must be named, unique, ≤120 characters and not entirely numeric. At least one data row is required. Returns 201: `id`, `original_filename`, `file_size`, `source_version`, `created_at`, `status`. Invalid files return 400 with `detail`; early request or streamed file-size rejection is 413. No server path is exposed. File limits are also checked by the independent parser.
 
 `GET /datasets/`: at most 50 newest dataset metadata records.
 
-`GET /datasets/{uuid}/profile/`: row/column/memory and exact-duplicate counts, per-column inferred type, missing/unique/repeated-value counts, top five categories, numeric min/max/mean/median/sample std/quartiles and eight histogram bins, reliable ISO-style date parse rate, first ten rows (cells truncated to 120 chars), parsing rules and source version. Unknown UUID returns 404. Non-finite statistics are JSON null.
+Profile responses include `generated_at` (UTC ISO timestamp of the immutable version's profile generation).
+
+`GET /datasets/{uuid}/profile/`: row/column/memory and exact-duplicate counts, per-column inferred type, missing/unique/repeated-value counts, top five categories, numeric min/max/mean/median/sample std/quartiles and up to eight histogram bins (one for constant values), reliable ISO-style date parse rate, first ten rows (cells truncated to 120 chars), parsing rules and source version. Unknown UUID returns 404. Non-finite/unrepresentable statistics are JSON null.
 
 `GET /datasets/{uuid}/issues/`: `findings` and `source_version`. Finding fields: stable issue ID within version context, issue type, column/null, count, percentage, severity, explanation, bounded evidence. Exact duplicates count excess raw-string rows; constants ignore missing tokens; mixed-type detection checks finite numeric parseability; IQR needs four finite values; uniqueness heuristic uses ≥95% with ≥20 observations or ID-like names with ≥5 observations. None causes automatic changes.
 
@@ -21,8 +23,25 @@ Base path `/api/`. Local single-user API; no authentication. Development server 
 
 Operations: `fill_numeric_median` and `fill_mode` take `{}`; `fill_category` takes `{value: "Missing"}` (non-missing text ≤120 chars); `convert_numeric` takes `{invalid_to_missing:true}` and normalizes numbers/removes invalid values only after approval; `remove_exact_duplicates` takes `column:null, parameters:{}` and keeps first occurrences. Original files and all previous versions remain unchanged. Logs store result counts, not sample rows.
 
-`GET /datasets/{uuid}/download/?version={optional_version_uuid}`: controlled CSV attachment for current or specified dataset-owned version; never accepts paths. Spreadsheet-risk headers/cells (leading `= + - @` after whitespace, or initial tab/CR/LF) are apostrophe-prefixed, including negative-number strings. `X-CSV-Escaped-Cells` reports the count. Internal bytes remain unchanged; output uses UTF-8/LF. Download names are server-generated. Bad version is 400; nonexistent/other-dataset version is 404.
+`GET /datasets/{uuid}/download/?version={optional_version_uuid}`: controlled CSV attachment for current or specified dataset-owned version; never accepts paths. Spreadsheet-risk headers/cells (leading `= + - @` and full-width variants after whitespace/BOM/zero-width-space, or initial tab/CR/LF) are apostrophe-prefixed, including negative-number strings. All CSV fields are quoted; quote characters are escaped. `X-CSV-Escaped-Cells` reports the prefix count. Internal bytes remain unchanged; output uses UTF-8/LF. Download names are server-generated. Bad version is 400; nonexistent/other-dataset version is 404. Spreadsheet saving/reopening may remove escaping; protection is not universal.
 
 `GET /datasets/{uuid}/history/`: JSON operations and version metadata. `?download=1` downloads JSON. Each operation has source/output IDs, operation, column, parameters, timestamp, affected_rows, result counts and human summary; no cell samples.
 
 `GET /datasets/{uuid}/report/`: downloadable JSON summary with column profiles, findings, history and limitations, excluding dataset preview. HTML report is deferred.
+
+## Example approval request
+
+```json
+{
+  "operation": "fill_numeric_median",
+  "column": "age",
+  "parameters": {},
+  "source_version": "<UUID returned by the current profile>",
+  "preview_token": "<token returned by preview-clean>",
+  "confirmed": true
+}
+```
+
+Placeholders above describe fields, not literal values. Preview uses the same body without the last two fields. Request unknown fields/operations/columns and unsafe parameters are rejected. Source/output bytes are integrity-checked; cleaned output is capped at 60 MiB by default, and each dataset at 100 cleaned versions. New requests after an apply must use the new source_version. Development restart/key changes invalidate existing tokens.
+
+Writes reject foreign Origin or cross-site Fetch Metadata with 403. Same-origin Vite proxy preserves Host. Non-browser tools may omit Origin; this is not authentication. API responses use `Cache-Control:no-store`; normal routed responses include a generated `X-Request-ID`. Unsupported media types return 415, unsupported methods 405, unexpected errors a redacted 500. Serializer errors may be per-field arrays rather than a single detail string.

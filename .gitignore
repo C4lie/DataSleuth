@@ -10,6 +10,7 @@ node_modules/
 dist/
 coverage/
 .pytest_cache/
+.ruff_cache/
 *.log
 test-results/
 playwright-report/

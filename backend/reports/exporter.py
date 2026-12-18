@@ -1,11 +1,17 @@
 """Spreadsheet-safe CSV generation; internal versions retain exact raw strings."""
-from engine.cleaner import csv_bytes
+
+import csv
 import pandas as pd
 
 
 def dangerous(value: str) -> bool:
-    stripped = value.lstrip('\ufeff \t\r\n')
-    return value.startswith(('\t', '\r', '\n')) or stripped.startswith(('=', '+', '-', '@'))
+    first = next(
+        (char for char in value if not char.isspace() and char not in "\ufeff\u200b"),
+        "",
+    )
+    return (
+        value.startswith(("\t", "\r", "\n")) or bool(first) and first in "=+-@＝＋－＠"
+    )
 
 
 def safe_csv(frame: pd.DataFrame) -> tuple[bytes, int]:
@@ -21,4 +27,9 @@ def safe_csv(frame: pd.DataFrame) -> tuple[bytes, int]:
 
     output = frame.map(escape)
     output.columns = [escape(str(name)) for name in frame.columns]
-    return csv_bytes(output), count
+    return (
+        output.to_csv(index=False, lineterminator="\n", quoting=csv.QUOTE_ALL).encode(
+            "utf-8"
+        ),
+        count,
+    )

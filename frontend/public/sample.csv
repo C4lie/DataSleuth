@@ -1,0 +1,17 @@
+record_id,age,city,spend,segment
+R001,24,London,32,Standard
+R002,31,Paris,45,Standard
+R003,,Berlin,38,Standard
+R004,28,London,41,Standard
+R005,35,Paris,49,Standard
+R006,29,,36,Standard
+R007,42,Berlin,52,Standard
+R008,26,London,34,Standard
+R009,33,Paris,43,Standard
+R010,N/A,Berlin,40,Standard
+R011,27,London,39,Standard
+R012,38,Paris,950,Standard
+R013,30,Berlin,44,Standard
+R014,32,London,47,Standard
+R014,32,London,47,Standard
+R015,review,Paris,42,Standard
