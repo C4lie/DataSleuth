@@ -11,19 +11,19 @@ M1 foundation verified. Django health test (1) and React health component test (
 | Task | Status | Evidence |
 | --- | --- | --- |
 | DS-001 foundation | Done | Django/React tests, lint/build, migrations and live health response |
-| DS-002 upload | Not started | — |
-| DS-003 profiler | Not started | — |
-| DS-004 detectors | Not started | — |
-| DS-005 recommendations | Not started | — |
-| DS-006 preview | Not started | — |
-| DS-007 apply/export/history | Not started | — |
+| DS-002 upload | Done | 6 backend tests at M2; 3 frontend tests; lint/build pass |
+| DS-003 profiler | Done | 9 backend tests at M3; numeric/category/mixed/date/extreme/bounded cases; frontend lint/test/build pass |
+| DS-004 detectors | Done | 13 backend tests at M4; all six detectors; 4 frontend tests and lint/build pass |
+| DS-005 recommendations | Done | 15 backend tests at M5; deterministic/caveat tests; lint/component tests/build pass |
+| DS-006 preview | Done | Five operation unit tests and signed-preview API checks; frontend confirm/cancel/no-op tests; 20 backend and 6 frontend tests pass at M6 |
+| DS-007 apply/export/history | In progress | 22 backend tests pass; CSV round trip, version scoping, formula defense, log/report tests; export UI checks running |
 | DS-008 dashboard | Not started | — |
 | DS-009 security/integration QA | Not started | — |
 | DS-010 deployment/portfolio | Not started | No deployment or human validation claimed |
 
 ## Next step
 
-M2: strict CSV parser, dataset/version metadata, private storage, upload API/UI and invalid-input tests.
+Complete M2 frontend tests/build, then M3 independent profiling engine.
 
 ## Session notes
 

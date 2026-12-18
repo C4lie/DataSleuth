@@ -2,13 +2,15 @@
 
 A CSV diagnostics and safe cleaning assistant for learners and analysts. Implementation follows the supplied PRD; see [implementation plan](docs/IMPLEMENTATION_PLAN.md) and [actual progress](docs/PROGRESS.md).
 
-Foundation in progress. React/Vite communicates with a Django/DRF modular monolith through a same-origin development proxy. SQLite stores metadata; private local storage is reserved for datasets. Independent Pandas/NumPy engine follows in subsequent milestones. No login or public deployment yet.
+CSV upload is implemented with strict validation, generated private filenames and immutable source bytes. React/Vite communicates with a Django/DRF modular monolith through a same-origin development proxy. SQLite stores dataset/version metadata. Profiling and cleaning follow in subsequent milestones. No login or public deployment yet.
 
 ## Development
 
 Python 3.11 and Node 24/npm are the inspected environment. Install backend dependencies in `.venv`, then run:
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 .\.venv\Scripts\python.exe backend/manage.py migrate
 .\.venv\Scripts\python.exe backend/manage.py runserver 127.0.0.1:8000
 ```

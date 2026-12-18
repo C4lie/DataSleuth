@@ -1,0 +1,82 @@
+import hashlib
+from django.conf import settings
+from django.core import signing
+from django.db import transaction, IntegrityError, OperationalError
+from rest_framework.exceptions import APIException
+from engine.cleaner import clean, csv_bytes
+from engine.validators import DataError, parse_csv
+from engine.profiler import profile_dataset
+from engine.detectors import detect_issues
+from .models import Dataset, DatasetVersion, CleaningOperation
+from .storage import read_bytes, save_bytes, private_path
+
+
+class Conflict(APIException):
+    status_code = 409
+    default_detail = 'The source version changed. Refresh and preview the operation again.'
+
+
+def source_frame(version):
+    return parse_csv(read_bytes(version), 'version.csv', settings.MAX_UPLOAD_BYTES * 3,
+                     settings.MAX_ROWS, settings.MAX_COLUMNS)
+
+
+def payload(dataset, version, data, output_hash):
+    return {'dataset': str(dataset.id), 'version': str(version.id), 'source_hash': version.sha256,
+            'operation': data['operation'], 'column': data['column'], 'parameters': data['parameters'],
+            'output_hash': output_hash}
+
+
+def preview(dataset, data) -> dict:
+    version = dataset.latest_version
+    if data['source_version'] != version.id:
+        raise Conflict()
+    result = clean(source_frame(version), data['operation'], data['column'], data['parameters'])
+    digest = hashlib.sha256(csv_bytes(result.frame)).hexdigest()
+    token = signing.dumps(payload(dataset, version, data, digest), salt='clean-preview', compress=True)
+    return {**result.impact, 'source_version': str(version.id), 'preview_token': token,
+            'expires_in_seconds': 900, 'operation': data['operation'], 'column': data['column']}
+
+
+def apply(dataset, data) -> DatasetVersion:
+    if data.get('confirmed') is not True or not data.get('preview_token'):
+        raise DataError('A valid preview and explicit confirmation are required.')
+    try:
+        signed = signing.loads(data['preview_token'], salt='clean-preview', max_age=900)
+    except signing.BadSignature as exc:
+        raise DataError('Preview is invalid or expired. Preview the operation again.') from exc
+    name = None
+    try:
+        with transaction.atomic():
+            current = Dataset.objects.select_for_update().select_related('latest_version').get(id=dataset.id)
+            version = current.latest_version
+            if data['source_version'] != version.id:
+                raise Conflict()
+            frame = source_frame(version)
+            result = clean(frame, data['operation'], data['column'], data['parameters'])
+            output_bytes = csv_bytes(result.frame)
+            output_hash = hashlib.sha256(output_bytes).hexdigest()
+            if signed != payload(current, version, data, output_hash):
+                raise DataError('Preview does not match this dataset, operation or parameters.')
+            if result.impact['affected_rows'] == 0:
+                raise DataError('This operation changes no values. Choose a different operation.')
+            name, digest = save_bytes(output_bytes)
+            output = DatasetVersion.objects.create(dataset=current, parent=version, number=version.number + 1,
+                storage_name=name, sha256=digest, profile=profile_dataset(result.frame), findings=detect_issues(result.frame))
+            # Compare-and-swap also protects backends without row-level locking.
+            changed = Dataset.objects.filter(id=current.id, latest_version=version).update(latest_version=output)
+            if changed != 1:
+                raise Conflict()
+            CleaningOperation.objects.create(dataset=current, source_version=version, output_version=output,
+                operation=data['operation'], column=data['column'], parameters=data['parameters'],
+                affected_rows=result.impact['affected_rows'],
+                result={key: value for key, value in result.impact.items() if key != 'sample_changes'})
+        return output
+    except (IntegrityError, OperationalError) as exc:
+        if name:
+            private_path(name).unlink(missing_ok=True)
+        raise Conflict() from exc
+    except Exception:
+        if name:
+            private_path(name).unlink(missing_ok=True)
+        raise
