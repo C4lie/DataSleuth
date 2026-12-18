@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+!.env.example
+*.sqlite3
+storage/*
+!storage/.gitkeep
+node_modules/
+dist/
+coverage/
+.pytest_cache/
+*.log
+test-results/
+playwright-report/
