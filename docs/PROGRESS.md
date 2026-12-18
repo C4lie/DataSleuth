@@ -27,7 +27,7 @@ Executed from repository root unless noted, on Windows with Python 3.11.9, Node 
 
 | Command/check | Actual result |
 | --- | --- |
-| `.venv/Scripts/python.exe backend/manage.py test tests` | **39 passed**, 1.877 s in final full run; no system-check issues |
+| `.venv/Scripts/python.exe backend/manage.py test tests` | **39 passed**, 1.899 s in final full run; no system-check issues |
 | `.venv/Scripts/python.exe backend/manage.py migrate` | All migrations applied; final run no migrations to apply |
 | `.venv/Scripts/python.exe backend/manage.py makemigrations --check --dry-run` | No changes detected |
 | `.venv/Scripts/python.exe -m ruff check backend` | Pass |
@@ -76,4 +76,4 @@ No known blocker remains for the documented local workflow. The app is UTF-8/BOM
 
 ## Session changelog
 
-18–19 December 2026: sequentially established and verified foundation, upload, profile, detectors, recommendations, preview/confirmation, immutable versions/audit, exports/report, dashboard and release checks. Git history contains the initial foundation and diagnostic/cleaning milestones; final dashboard/QA/docs are prepared on `feat/mvp-release` for a fast-forward merge after verification. No history was rewritten or force-pushed.
+18–19 December 2026: sequentially established and verified foundation, upload, profile, detectors, recommendations, preview/confirmation, immutable versions/audit, exports/report, dashboard and release checks. Git commits `2bad117` (foundation), `5bc9e7c` (diagnostics/cleaning) and `2b99210` (dashboard/QA/release preparation) preserve the milestones. `feat/mvp-release` was fast-forwarded into `main` after checks passed. The local release is tagged `v0.1.0-local`; no history was rewritten or force-pushed. No remote is configured and nothing was published.
