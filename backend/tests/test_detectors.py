@@ -1,6 +1,7 @@
 from django.test import SimpleTestCase
-from engine.validators import parse_csv
+
 from engine.detectors import detect_issues
+from engine.validators import parse_csv
 
 
 class DetectorTests(SimpleTestCase):

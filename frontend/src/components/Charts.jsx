@@ -124,7 +124,7 @@ export default function Charts({ profile }) {
         )}
         <p className="muted">
           {column?.type === 'numeric'
-            ? 'Eight equal-width bins of finite, non-missing values.'
+            ? 'Finite, non-missing values grouped into up to eight bins.'
             : 'Five most frequent non-missing values. Labels may be truncated.'}
         </p>
       </article>

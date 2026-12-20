@@ -25,9 +25,11 @@ Operations: `fill_numeric_median` and `fill_mode` take `{}`; `fill_category` tak
 
 `GET /datasets/{uuid}/download/?version={optional_version_uuid}`: controlled CSV attachment for current or specified dataset-owned version; never accepts paths. Spreadsheet-risk headers/cells (leading `= + - @` and full-width variants after whitespace/BOM/zero-width-space, or initial tab/CR/LF) are apostrophe-prefixed, including negative-number strings. All CSV fields are quoted; quote characters are escaped. `X-CSV-Escaped-Cells` reports the prefix count. Internal bytes remain unchanged; output uses UTF-8/LF. Download names are server-generated. Bad version is 400; nonexistent/other-dataset version is 404. Spreadsheet saving/reopening may remove escaping; protection is not universal.
 
-`GET /datasets/{uuid}/history/`: JSON operations and version metadata. `?download=1` downloads JSON. Each operation has source/output IDs, operation, column, parameters, timestamp, affected_rows, result counts and human summary; no cell samples.
+`GET /datasets/{uuid}/history/`: JSON operations, version metadata and `source_version`. History is limited to that immutable source version, so a concurrent apply cannot mix later operations into an earlier response. `?download=1` downloads JSON. Each operation has source/output IDs, operation, column, parameters, timestamp, affected_rows, result counts and human summary; no cell samples.
 
 `GET /datasets/{uuid}/report/`: downloadable JSON summary with column profiles, findings, history and limitations, excluding dataset preview. HTML report is deferred.
+
+Applying a cleaning operation returns 503 if the database is busy or unavailable. Stale versions continue to return 409. A failed apply removes any new output file and leaves the source version unchanged.
 
 ## Example approval request
 

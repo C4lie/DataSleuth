@@ -1,18 +1,20 @@
+import uuid
+from io import BytesIO
+
+from django.http import FileResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
-from engine.validators import DataError
+
 from engine.recommender import recommend
-from .models import Dataset
-from . import services
-from .serializers import OperationSerializer
-from . import cleaning_service
-from django.http import FileResponse, JsonResponse
-from io import BytesIO
+from engine.validators import DataError
 from reports.exporter import safe_csv
 from reports.services import operation_log, summary_report
-from .models import DatasetVersion
+
+from . import cleaning_service, services
+from .models import Dataset, DatasetVersion
+from .serializers import OperationSerializer
 
 
 @api_view(["GET"])
@@ -130,8 +132,6 @@ def download(request, dataset_id):
     version = dataset.latest_version
     requested = request.query_params.get("version")
     if requested:
-        import uuid
-
         try:
             version_id = uuid.UUID(requested)
         except ValueError as exc:

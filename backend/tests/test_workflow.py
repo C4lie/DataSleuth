@@ -1,6 +1,7 @@
 import hashlib
 import uuid
-from datasets.models import Dataset, DatasetVersion, CleaningOperation
+
+from datasets.models import CleaningOperation, Dataset, DatasetVersion
 from datasets.storage import read_bytes
 from tests.helpers import WorkflowFixture
 

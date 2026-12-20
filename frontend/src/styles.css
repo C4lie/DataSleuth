@@ -1,5 +1,5 @@
 :root {
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
   color: #263d34;
   background: #f7f8f5;
   font-synthesis: none;
@@ -43,7 +43,6 @@ p {
 h1,
 h2,
 h3 {
-  font-family: Manrope, system-ui, sans-serif;
   line-height: 1.3;
 }
 h1 {
@@ -155,7 +154,6 @@ summary:focus-visible {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-family: Manrope, system-ui, sans-serif;
   font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: -0.05em;
@@ -181,7 +179,7 @@ summary:focus-visible {
   display: block;
   font-size: 0.59rem;
   letter-spacing: 0.13em;
-  color: #7b877d;
+  color: #626f5c;
   font-weight: 700;
   margin: 0 12px 12px;
 }
@@ -233,7 +231,7 @@ summary:focus-visible {
 }
 .sidebar-note {
   font-size: 0.75rem;
-  color: #7c897e;
+  color: #626f5c;
   margin: 0 12px;
 }
 .sidebar-bottom {
@@ -322,7 +320,7 @@ main {
   margin-top: 10px;
 }
 .page-intro p {
-  color: #7b877a;
+  color: #626f5c;
   font-size: 0.88rem;
   line-height: 1.9;
 }
@@ -386,7 +384,6 @@ main {
   text-align: center;
 }
 .dropzone h3 {
-  font-family: 'DM Sans', sans-serif;
   font-size: 0.92rem;
   font-weight: 600;
   margin-bottom: 5px;
@@ -423,7 +420,7 @@ main {
 }
 .file-hint {
   font-size: 0.62rem;
-  color: #8b9584;
+  color: #626f5c;
   margin: 14px 0 0;
 }
 .upload-card section > .muted {
@@ -439,7 +436,7 @@ main {
   justify-content: space-between;
   gap: 10px;
   font-size: 0.75rem;
-  color: #7c8875;
+  color: #626f5c;
 }
 .sample-row .text-button {
   font-size: 0.73rem;
@@ -455,18 +452,17 @@ main {
   margin-bottom: 10px;
 }
 .principle h3 {
-  font-family: 'DM Sans', sans-serif;
   font-size: 0.83rem;
   font-weight: 600;
 }
 .principle p {
-  color: #83907b;
+  color: #626f5c;
   font-size: 0.73rem;
   line-height: 1.85;
 }
 .footer-note {
   font-size: 0.64rem;
-  color: #8a9583;
+  color: #626f5c;
   text-align: center;
   margin: 28px 0 0;
 }
@@ -475,7 +471,7 @@ main {
   justify-content: space-between;
   padding: 20px 48px;
   border-top: 1px solid #e6ebe0;
-  color: #8c9787;
+  color: #626f5c;
   font-size: 0.6rem;
 }
 .dataset-heading {
@@ -492,7 +488,7 @@ main {
 }
 .dataset-heading p {
   font-size: 0.8rem;
-  color: #788473;
+  color: #626f5c;
   margin: 0;
 }
 .version-badge {
@@ -520,12 +516,11 @@ main {
   border: 1px solid #e0e7da;
 }
 .metrics article > span {
-  color: #7e8b77;
+  color: #626f5c;
   font-size: 0.7rem;
 }
 .metrics strong {
   display: block;
-  font-family: Manrope, sans-serif;
   font-size: 1.6rem;
   font-weight: 700;
   margin-top: 7px;
@@ -555,7 +550,7 @@ td {
   overflow-wrap: anywhere;
 }
 thead th {
-  color: #788671;
+  color: #626f5c;
   background: #fbfcf9;
   font-size: 0.67rem;
   font-weight: 600;
@@ -601,7 +596,7 @@ tbody tr:last-child > * {
 }
 .compact-label {
   font-size: 0.6rem;
-  color: #85917d;
+  color: #626f5c;
 }
 .next-step {
   display: flex;
@@ -615,7 +610,7 @@ tbody tr:last-child > * {
 .next-step p {
   margin: 0;
   font-size: 0.76rem;
-  color: #7a8672;
+  color: #626f5c;
 }
 .next-step button {
   white-space: nowrap;
@@ -633,7 +628,7 @@ select {
 }
 .section-heading > label {
   font-size: 0.65rem;
-  color: #7f8d75;
+  color: #626f5c;
 }
 .badge {
   background: #ebf1e5;
@@ -648,16 +643,24 @@ select {
   background: #fbefd5;
   color: #846329;
 }
+.finding-group-heading {
+  text-transform: capitalize;
+  color: #5b7050;
+  font-size: 0.83rem;
+  margin: 28px 0 8px;
+}
+.finding-title {
+  text-transform: capitalize;
+  margin: 12px 0 8px;
+  font-size: 1rem;
+}
+
 .finding {
   background: white;
   border: 1px solid #e0e7da;
   border-radius: 10px;
   padding: 24px;
   margin: 16px 0;
-}
-.finding h3 {
-  text-transform: capitalize;
-  margin: 12px 0 8px;
 }
 .finding p {
   font-size: 0.79rem;
@@ -678,6 +681,25 @@ select {
 .finding-detail h4 {
   margin: 0 0 10px;
   font-size: 0.85rem;
+}
+.evidence-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 18px;
+  background: #f3f6ed;
+  border-radius: 8px;
+}
+.evidence-list dt {
+  font-size: 0.68rem;
+  text-transform: capitalize;
+  color: #637358;
+  margin-bottom: 5px;
+}
+.evidence-list dd {
+  margin: 0;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 pre {
   white-space: pre-wrap;
@@ -751,7 +773,7 @@ details {
 .version-link span {
   display: block;
   font-size: 0.65rem;
-  color: #8b997f;
+  color: #626f5c;
 }
 dialog {
   border: 1px solid #cfdac4;
@@ -1073,53 +1095,4 @@ progress {
     animation: none !important;
     transition: none !important;
   }
-}
-
-.evidence-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  padding: 18px;
-  background: #f3f6ed;
-  border-radius: 8px;
-}
-.evidence-list dt {
-  font-size: 0.68rem;
-  text-transform: capitalize;
-  color: #637358;
-  margin-bottom: 5px;
-}
-.evidence-list dd {
-  margin: 0;
-  font-size: 0.8rem;
-  overflow-wrap: anywhere;
-}
-.finding-group-heading {
-  text-transform: capitalize;
-  color: #5b7050;
-  font-size: 0.83rem;
-  margin: 28px 0 8px;
-}
-.finding-title {
-  text-transform: capitalize;
-  margin: 12px 0 8px;
-  font-family: Manrope, system-ui, sans-serif;
-  font-size: 1rem;
-}
-.nav-caption,
-.sidebar-note,
-.page-intro p,
-.principle p,
-.file-hint,
-.footer-note,
-.workspace-footer,
-.sample-row,
-.dataset-heading p,
-.metrics article > span,
-thead th,
-.compact-label,
-.next-step p,
-.section-heading > label,
-.version-link span {
-  color: #626f5c;
 }

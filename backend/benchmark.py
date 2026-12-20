@@ -1,16 +1,17 @@
-"""Deterministic local benchmark; generated data is synthetic, never user data."""
+"""Benchmark profiling with synthetic CSV data."""
 
 import argparse
-import io
 import csv
+import io
 import json
 import platform
 import time
 import tracemalloc
-from engine.validators import parse_csv
-from engine.profiler import profile_dataset
+
 from engine.detectors import detect_issues
+from engine.profiler import profile_dataset
 from engine.recommender import recommend
+from engine.validators import parse_csv
 
 
 def run(rows: int) -> dict:

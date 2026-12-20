@@ -24,8 +24,8 @@ One dataset root has immutable versions and a current version pointer. Preview b
 | MVP-08; §6.5 | engine/cleaner.py; cleaning_service.py; CleaningPreview.jsx | test_cleaner.py, test_workflow.py, CleaningPreview.test.jsx; real changed-row dialog | Done locally |
 | MVP-09; §6.5 | Version service and confirmation API | test_workflow.py, test_security.py, test_edge_cases.py; original SHA-256 unchanged | Done locally |
 | MVP-10; §6.6 | backend/reports; download/history/report API; History.jsx | test_export.py, History.test.jsx; real browser CSV download | Done locally |
-| MVP-11; §8 | React components/CSS/chart dashboard | 9 component/workflow tests; desktop/390×844 browser check; keyboard-accessible native controls/dialog | Done locally; five-user usability unverified |
-| MVP-12; §15 | backend/tests; frontend tests | 39 backend + 9 frontend tests; full API and UI regression flow | Done for documented suite |
+| MVP-11; §8 | React components/CSS/chart dashboard | 11 component/workflow tests; desktop/390×844 browser check; keyboard-accessible native controls/dialog | Done locally; five-user usability unverified |
+| MVP-12; §15 | backend/tests; frontend tests | 41 backend + 11 frontend tests; full API and UI regression flow | Done for documented suite |
 | §13–14 | Settings, middleware, private storage, bounds, safe errors, benchmark | test_security.py/edge/export tests; measured 3.173 s on 10,000×6 fixture | Reviewed within local boundary; hosted/load testing pending |
 | §18–19 | README, CI, test/security/API docs, screenshots | Pinned installs, tests/lint/format/build/migrations and local startup pass | Local docs/preparation Done; remote CI, demo and public repository pending |
 

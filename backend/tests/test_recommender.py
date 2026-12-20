@@ -1,8 +1,9 @@
 from django.test import SimpleTestCase
-from engine.validators import parse_csv
-from engine.profiler import profile_dataset
+
 from engine.detectors import detect_issues
+from engine.profiler import profile_dataset
 from engine.recommender import recommend
+from engine.validators import parse_csv
 
 
 class RecommendationTests(SimpleTestCase):

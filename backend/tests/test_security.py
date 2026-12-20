@@ -1,7 +1,9 @@
 from unittest.mock import patch
+
 from django.test import SimpleTestCase, override_settings
-from engine.validators import parse_csv, DataError
+
 from datasets.storage import private_path
+from engine.validators import DataError, parse_csv
 from tests.helpers import WorkflowFixture
 
 
@@ -43,9 +45,7 @@ class BoundaryTests(SimpleTestCase):
             HTTP_ORIGIN="http://127.0.0.1:5174",
             HTTP_SEC_FETCH_SITE="same-origin",
         )
-        self.assertEqual(
-            response.status_code, 400
-        )  # Missing file, rather than origin rejection.
+        self.assertEqual(response.status_code, 400)
         self.assertIn("Select a CSV", response.json()["detail"])
 
 

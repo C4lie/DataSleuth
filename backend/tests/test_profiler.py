@@ -1,8 +1,10 @@
 import json
 import warnings
+
 from django.test import SimpleTestCase
-from engine.validators import parse_csv
+
 from engine.profiler import profile_dataset
+from engine.validators import parse_csv
 
 
 class ProfilerTests(SimpleTestCase):

@@ -1,9 +1,9 @@
-from django.core.files.uploadhandler import FileUploadHandler, StopUpload
 from django.conf import settings
+from django.core.files.uploadhandler import FileUploadHandler, StopUpload
 
 
 class BoundedUploadHandler(FileUploadHandler):
-    """Enforce the actual streamed file bytes even without Content-Length."""
+    """Limit file bytes, including chunked uploads."""
 
     def __init__(self, request):
         super().__init__(request)

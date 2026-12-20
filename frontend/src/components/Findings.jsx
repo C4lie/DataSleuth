@@ -1,5 +1,11 @@
 import { Fragment, useState } from 'react'
 
+function formatEvidence(value) {
+  if (Array.isArray(value)) return value.join(', ')
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  return value ?? 'Not finite'
+}
+
 export default function Findings({
   findings = [],
   recommendations = [],
@@ -71,15 +77,7 @@ export default function Findings({
                     {Object.entries(f.evidence).map(([key, value]) => (
                       <div key={key}>
                         <dt>{key.replaceAll('_', ' ')}</dt>
-                        <dd>
-                          {Array.isArray(value)
-                            ? value.join(', ')
-                            : typeof value === 'boolean'
-                              ? value
-                                ? 'Yes'
-                                : 'No'
-                              : (value ?? 'Not finite')}
-                        </dd>
+                        <dd>{formatEvidence(value)}</dd>
                       </div>
                     ))}
                   </dl>

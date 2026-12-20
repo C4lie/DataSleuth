@@ -1,4 +1,5 @@
 from rest_framework import serializers
+
 from engine.cleaner import OPERATIONS
 
 
@@ -22,7 +23,7 @@ class OperationSerializer(serializers.Serializer):
             raise serializers.ValidationError("Unexpected request fields.")
         if not isinstance(attrs["parameters"], dict):
             raise serializers.ValidationError("Parameters must be an object.")
-        # DRF BooleanField accepts strings; confirmation must be the literal JSON boolean.
+        # Require a JSON boolean, not a string.
         if "confirmed" in self.initial_data and not isinstance(
             self.initial_data["confirmed"], bool
         ):

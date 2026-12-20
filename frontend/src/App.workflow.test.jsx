@@ -92,7 +92,8 @@ test('upload through preview and explicit confirmation refreshes version and his
           },
         ],
       }
-    if (path.endsWith('/history/')) return { operations: [], versions: [] }
+    if (path.endsWith('/history/'))
+      return { source_version: version, operations: [], versions: [] }
     throw new Error(`Unexpected endpoint ${path}`)
   })
   uploadCsv.mockResolvedValue(dataset)

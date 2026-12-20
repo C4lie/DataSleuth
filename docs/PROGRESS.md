@@ -1,5 +1,17 @@
 # DataSleuth progress
 
+## Publication review — 20 December 2026
+
+Reviewed the processing engine, Django API/services/models/migrations, React components, styles, tests, fixtures, configuration, dependencies, CI and documentation before publication to [C4lie/DataSleuth](https://github.com/C4lie/DataSleuth).
+
+- Moved dataset loading into `useDataset` and the upload screen into `UploadPage`. The dashboard now updates its profile, findings, recommendations and history as one version-checked result.
+- Bound operation history to its source version. Added regression tests for mixed-version responses and late requests replacing a newer selection.
+- Separated a busy/unavailable database (503) from a stale cleaning preview (409); verified output cleanup on database failure.
+- Standardized Python imports, simplified nested rendering/conditionals, removed redundant CSS overrides and unused font declarations, and shortened existing comments. Django migration headers were retained.
+- Updated README, API docs, requirement mapping and test report. Local checks pass: 41 backend tests, 11 frontend tests, Python/JavaScript lint and formatting, migration consistency, dependency checks and production build.
+
+GitHub publication and hosted CI results will be recorded after remote verification. No private uploads, local database or `.env` files are part of the publication.
+
 ## Current milestone and scope
 
 **M8 local engineering/release preparation complete.** The CSV-only local single-user MVP supports the full upload → validate → profile → findings → recommendations → preview → explicit approval → immutable output → CSV/log/report download workflow. The documented automated suite and browser checks pass. Public deployment, public repository and human usability/research criteria remain pending and are not claimed complete.
@@ -18,7 +30,7 @@ Complete source PRD v1.0 sections 1–22 and AGENTS.md were read before planning
 | DS-006 preview | Done | Five cleaning operations tested; signed 15-minute previews, changed samples/null counts; explicit confirm/cancel/no-op UI tests |
 | DS-007 apply/export/history | Done | Immutable chain, source hash unchanged, stale/tamper/expiry/mismatch rejection; CSV round trip/formula escaping; JSON log/report and browser download |
 | DS-008 dashboard | Done locally | Responsive upload, recent datasets, overview, columns, charts, filtered findings/details, modal, history/exports; real desktop/mobile screenshots |
-| DS-009 security/integration QA | Done for documented scope | 39 backend tests + 9 frontend tests, lint/format/build/migration/dependency checks; browser and live HTTP flow; security limitations documented |
+| DS-009 security/integration QA | Done for documented scope | 41 backend tests + 11 frontend tests, lint/format/build/migration/dependency checks; browser and live HTTP flow; security limitations documented |
 | DS-010 deployment/portfolio | Partially complete | README, screenshots, architecture/API/test/security docs and CI created; actual deployment/public GitHub/demo recording/human validation pending |
 
 ## Final verification commands and results
@@ -27,7 +39,7 @@ Executed from repository root unless noted, on Windows with Python 3.11.9, Node 
 
 | Command/check | Actual result |
 | --- | --- |
-| `.venv/Scripts/python.exe backend/manage.py test tests` | **39 passed**, 1.899 s in final full run; no system-check issues |
+| `.venv/Scripts/python.exe backend/manage.py test tests` | **41 passed**, 2.317 s in the publication-review run; no system-check issues |
 | `.venv/Scripts/python.exe backend/manage.py migrate` | All migrations applied; final run no migrations to apply |
 | `.venv/Scripts/python.exe backend/manage.py makemigrations --check --dry-run` | No changes detected |
 | `.venv/Scripts/python.exe -m ruff check backend` | Pass |
@@ -36,7 +48,7 @@ Executed from repository root unless noted, on Windows with Python 3.11.9, Node 
 | `npm ci` in frontend | Clean lockfile install succeeded; 253 packages added, audit reported zero vulnerabilities |
 | `npm run lint` in frontend | Pass |
 | `npm run format:check` in frontend | All matched files use Prettier style |
-| `npm test` in frontend | **9 tests passed** across 6 files in final run |
+| `npm test` in frontend | **11 tests passed** across 7 files in the publication-review run |
 | `npm run build` in frontend | Pass; main JS ~242 kB and lazy chart chunk ~417 kB before gzip |
 | `backend/benchmark.py --rows 10000` | 347,330-byte 10,000×6 synthetic fixture; 3.173 s parse/profile/detect/recommend, 6.35 MiB traced Python peak; excludes HTTP/database and total RSS |
 | Real browser workflow | Synthetic sample 16×5; previewed and confirmed one duplicate removal; version 1 had 15 rows; history and CSV download succeeded |

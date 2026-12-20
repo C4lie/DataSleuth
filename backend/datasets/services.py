@@ -1,10 +1,12 @@
 from django.conf import settings
 from django.db import transaction
-from engine.validators import DataError, parse_csv
-from engine.profiler import profile_dataset
+
 from engine.detectors import detect_issues
+from engine.profiler import profile_dataset
+from engine.validators import DataError, parse_csv
+
 from .models import Dataset, DatasetVersion
-from .storage import save_bytes, private_path
+from .storage import private_path, save_bytes
 
 
 def metadata(dataset: Dataset) -> dict:
@@ -49,6 +51,6 @@ def upload(file) -> Dataset:
             dataset.save(update_fields=["latest_version"])
         return dataset
     except Exception:
-        # Remove only this operation's generated file if metadata persistence fails.
+        # Remove the new file if the transaction fails.
         private_path(name).unlink(missing_ok=True)
         raise

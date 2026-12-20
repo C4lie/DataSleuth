@@ -1,10 +1,10 @@
-"""Single-operation transformations on copies with explicit validated inputs."""
-
 from dataclasses import dataclass
 from decimal import Decimal
+
 import pandas as pd
-from .validators import DataError, missing_mask
+
 from .profiler import numeric_values, sample_rows
+from .validators import DataError, missing_mask
 
 OPERATIONS = (
     "fill_numeric_median",
@@ -96,7 +96,7 @@ def clean(
             output.loc[missing, column] = parameters["value"]
         elif operation == "convert_numeric":
             numbers = numeric_values(series)
-            # Normalize raw decimal strings, avoiding binary-float rounding of large integers.
+            # Keep large integers exact.
             output[column] = pd.Series(
                 [
                     (

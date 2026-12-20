@@ -1,5 +1,11 @@
 # DataSleuth decisions
 
+## Publication review
+
+The MVP scope and stack are unchanged. Dataset responses are now loaded together by `useDataset`, with history carrying the same source-version marker as diagnostics. History queries stop at that version to remain consistent during a concurrent apply. Database availability errors return 503; stale versions retain 409. Regression tests cover both behaviors. Ruff also checks import order through the root tooling configuration.
+
+## Implementation decisions
+
 1. PRD v1.0 is implemented as supplied; its proposed status does not block engineering authorization from the user. User research and pilot results remain unverified external tasks.
 2. Local single-user loopback deployment, SQLite, synchronous processing, React JavaScript and plain CSS. Same-origin Vite proxy avoids unnecessary development CORS exposure. Public hosting requires a separate access-control review.
 3. Use Django 5.2 LTS for installed Python 3.11 compatibility rather than global Django 5.0. Official compatibility: https://docs.djangoproject.com/en/5.2/releases/5.2/. Vite Node prerequisites: https://vite.dev/guide/. Resolve compatible dependencies then commit exact pins and npm lockfile.

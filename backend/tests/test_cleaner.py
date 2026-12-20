@@ -1,6 +1,7 @@
 from django.test import SimpleTestCase
-from engine.validators import parse_csv, DataError
+
 from engine.cleaner import clean
+from engine.validators import DataError, parse_csv
 
 
 class CleanerTests(SimpleTestCase):

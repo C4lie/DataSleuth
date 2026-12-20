@@ -1,8 +1,8 @@
 # DataSleuth
 
-**Understand a CSV, review the evidence, and clean a copy with confidence.**
+[![CI](https://github.com/C4lie/DataSleuth/actions/workflows/ci.yml/badge.svg)](https://github.com/C4lie/DataSleuth/actions/workflows/ci.yml)
 
-DataSleuth helps learners and junior analysts bridge the gap between spotting a data-quality issue and safely acting on it. Its workflow connects a finding to an explanation, a conservative recommendation, a preview, explicit approval and an audit trail. It does not claim that a dataset is universally clean or ML-ready.
+DataSleuth profiles CSV files, flags common data-quality issues, and previews changes before saving a separate cleaned version. Each approved operation is recorded in a downloadable log. Original files stay unchanged.
 
 The local CSV-only MVP is implemented. Public deployment and human usability targets are not yet verified. Scope follows the supplied [PRD](DataSleuth_Product_Requirements_Document.docx) and [AGENTS.md](AGENTS.md). See [progress](docs/PROGRESS.md), [test evidence](docs/TEST_REPORT.md) and [requirements traceability](docs/IMPLEMENTATION_PLAN.md).
 
@@ -39,7 +39,9 @@ frontend/
   public/sample.csv           Synthetic demonstration data
   src/components/             Upload, profile, charts, findings, preview, history
   src/services/api.js         HTTP and upload progress
-  src/App.jsx                 Workspace navigation and workflow
+  src/hooks/useDataset.js     Version-consistent dataset loading
+  src/pages/UploadPage.jsx     Upload page
+  src/App.jsx                 Workspace navigation and cleaning workflow
 backend/
   config/                     Settings, URLs, WSGI
   datasets/                   API, services, private storage, models, migrations
@@ -51,8 +53,6 @@ storage/                      Ignored private files; never served as media
 docs/                         Plan, progress, decisions, API, tests, security, screenshots
 .github/workflows/ci.yml       Backend/frontend checks; remote execution unverified
 ```
-
-Empty scaffolding directories were omitted until needed; the domain boundaries in the requested structure are retained.
 
 ## Install and run
 
@@ -88,7 +88,7 @@ $env:DATASLEUTH_API_TARGET='http://127.0.0.1:8001'
 npm run dev
 ```
 
-In the Codex verification environment, the running app uses [http://127.0.0.1:5174](http://127.0.0.1:5174) with Django on 8001. Host and sandbox loopback are separate. Stop Vite before running `npm ci` on Windows so its native dependency binary is not locked.
+On Windows, stop Vite before running `npm ci` to release its native dependency files.
 
 ### Configuration
 
@@ -166,7 +166,7 @@ npm test
 npm run build
 ```
 
-Django engine/API/workflow tests include original SHA-256 preservation, signed confirmation, output/log round trips, actual 20 MiB boundaries and security failures. React Testing Library tests cover user states and the approval flow. [Test report](docs/TEST_REPORT.md) records real-browser evidence, performance scope and unverified criteria. CI is configured for GitHub but has not been executed remotely.
+Django tests cover original-file integrity, signed confirmation, output/log round trips, actual 20 MiB boundaries and security failures. React Testing Library tests cover user states, version consistency and approval. See the [test report](docs/TEST_REPORT.md) for results and browser checks. [GitHub Actions](https://github.com/C4lie/DataSleuth/actions/workflows/ci.yml) runs backend and frontend checks on pushes and pull requests.
 
 ## Screenshots
 

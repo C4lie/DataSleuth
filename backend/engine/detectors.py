@@ -1,9 +1,9 @@
-"""Deterministic heuristics, not a universal quality judgement."""
-
 import re
 import uuid
+
 import pandas as pd
-from .profiler import column_profile, numeric_values, finite_number
+
+from .profiler import column_profile, finite_number, numeric_values
 from .validators import missing_mask
 
 

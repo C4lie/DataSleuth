@@ -1,8 +1,10 @@
 from pathlib import Path
-from django.test import override_settings, SimpleTestCase
+
 from django.core.files.uploadedfile import SimpleUploadedFile
-from engine.validators import parse_csv, DataError
+from django.test import SimpleTestCase, override_settings
+
 from datasets.models import Dataset
+from engine.validators import DataError, parse_csv
 from tests.helpers import PrivateStorageTestCase
 
 

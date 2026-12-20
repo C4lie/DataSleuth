@@ -1,11 +1,11 @@
-"""Local browser origin protection and an early request-size bound."""
-
-from django.conf import settings
-from django.http import JsonResponse
-from .upload_handlers import BoundedUploadHandler
 import logging
 import time
 import uuid
+
+from django.conf import settings
+from django.http import JsonResponse
+
+from .upload_handlers import BoundedUploadHandler
 
 logger = logging.getLogger("datasleuth")
 

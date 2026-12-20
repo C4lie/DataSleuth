@@ -4,7 +4,9 @@ Session: 18–19 December 2026 (host local date crossed midnight). Local Windows
 
 ## Automated checks
 
-Final results: **39 Django tests and 9 frontend tests pass**. Python/JavaScript lint and formatting, migration consistency, installed Python dependency compatibility, clean npm lockfile installation and production build pass. See the exact commands/results in [progress](PROGRESS.md). The clean npm install reported zero audit vulnerabilities at execution time; this is not an independent security audit.
+Publication review on 20 December 2026 added four regression tests: immutable history snapshots, database-failure responses/cleanup, mixed-version dashboard responses, and late requests overwriting a newer selection. The full suite was rerun after the refactor and comment/import/style cleanup. Initial browser screenshots and the benchmark below remain evidence from the original local acceptance session.
+
+Final results: **41 Django tests and 11 frontend tests pass**. Python/JavaScript lint and formatting, migration consistency, installed Python dependency compatibility, clean npm lockfile installation and production build pass. See the exact commands/results in [progress](PROGRESS.md). The clean npm install reported zero audit vulnerabilities at execution time; this is not an independent security audit.
 
 The final command results are recorded in `PROGRESS.md`. Coverage includes:
 

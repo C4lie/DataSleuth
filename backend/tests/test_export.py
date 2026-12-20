@@ -1,9 +1,12 @@
 import csv
 import io
+
 from django.test import SimpleTestCase
+
+from datasets.models import Dataset
 from engine.validators import parse_csv
-from reports.exporter import safe_csv
-from reports.exporter import dangerous
+from reports.exporter import dangerous, safe_csv
+from reports.services import operation_log
 from tests.helpers import WorkflowFixture
 
 
@@ -39,6 +42,25 @@ class ExportTests(SimpleTestCase):
 
 
 class DownloadWorkflowTests(WorkflowFixture):
+    def test_history_is_bound_to_its_source_version(self):
+        source = Dataset.objects.select_related("latest_version").get(
+            id=self.dataset_id
+        )
+        preview = self.post("preview-clean/", self.operation).json()
+        applied = self.post(
+            "clean/",
+            {
+                **self.operation,
+                "preview_token": preview["preview_token"],
+                "confirmed": True,
+            },
+        )
+        self.assertEqual(applied.status_code, 201)
+        history = operation_log(source)
+        self.assertEqual(history["source_version"], self.source_version)
+        self.assertEqual(history["operations"], [])
+        self.assertEqual(len(history["versions"]), 1)
+
     def test_download_log_report_and_version_scope(self):
         preview = self.post("preview-clean/", self.operation).json()
         applied = self.post(

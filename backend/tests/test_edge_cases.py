@@ -3,13 +3,16 @@ import io
 import uuid
 from pathlib import Path
 from unittest.mock import patch
-from django.test import SimpleTestCase, override_settings
+
 from django.core.files.uploadedfile import SimpleUploadedFile
-from engine.validators import parse_csv, DataError
-from engine.profiler import profile_dataset
-from engine.detectors import detect_issues
-from reports.exporter import safe_csv
+from django.db import OperationalError
+from django.test import SimpleTestCase, override_settings
+
 from datasets.models import DatasetVersion
+from engine.detectors import detect_issues
+from engine.profiler import profile_dataset
+from engine.validators import DataError, parse_csv
+from reports.exporter import safe_csv
 from tests.helpers import WorkflowFixture
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -49,6 +52,20 @@ class FixtureTests(SimpleTestCase):
 
 
 class EdgeAPITests(WorkflowFixture):
+    def test_database_failure_is_not_reported_as_a_stale_preview(self):
+        token = self.post("preview-clean/", self.operation).json()["preview_token"]
+        with patch(
+            "datasets.cleaning_service.DatasetVersion.objects.create",
+            side_effect=OperationalError("database unavailable"),
+        ):
+            response = self.post(
+                "clean/", {**self.operation, "preview_token": token, "confirmed": True}
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("retry", response.json()["detail"])
+        self.assertEqual(DatasetVersion.objects.count(), 1)
+        self.assertEqual(len(list(Path(self.directory.name).rglob("*.csv"))), 1)
+
     def test_preview_bound_to_dataset_and_versions_are_scoped(self):
         token = self.post("preview-clean/", self.operation).json()["preview_token"]
         other = self.client.post(

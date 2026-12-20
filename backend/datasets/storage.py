@@ -1,10 +1,10 @@
-"""Private generated names only; no public media URLs."""
-
 import hashlib
 import re
 import uuid
 from pathlib import Path
+
 from django.conf import settings
+
 from engine.validators import DataError
 
 

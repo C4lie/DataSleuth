@@ -1,5 +1,3 @@
-"""Strict CSV parsing without implicit value conversion or code execution."""
-
 import csv
 import io
 from pathlib import PurePath
@@ -11,7 +9,7 @@ MISSING_TOKENS = frozenset({"", "na", "n/a", "null", "none", "nan"})
 
 
 class DataError(ValueError):
-    """An expected actionable error suitable for display to the user."""
+    """Input errors safe to show in the UI."""
 
 
 def parse_csv(

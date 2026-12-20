@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import Upload from './components/Upload'
 import Profile from './components/Profile'
 import Findings from './components/Findings'
 import CleaningPreview from './components/CleaningPreview'
 import History from './components/History'
 import Icon from './components/Icon'
 import { api, uploadCsv } from './services/api'
+import useDataset from './hooks/useDataset'
+import UploadPage from './pages/UploadPage'
 
 const Charts = lazy(() => import('./components/Charts'))
 const navigation = [
@@ -18,55 +19,41 @@ const navigation = [
 
 export default function App() {
   const [status, setStatus] = useState('Connecting…')
-  const [dataset, setDataset] = useState(null)
-  const [profile, setProfile] = useState(null)
+  const {
+    dataset,
+    profile,
+    findings,
+    recommendations,
+    history,
+    loading,
+    loadDataset,
+  } = useDataset()
   const [error, setError] = useState('')
-  const [findings, setFindings] = useState([])
-  const [recommendations, setRecommendations] = useState([])
   const [preview, setPreview] = useState(null)
   const [operation, setOperation] = useState(null)
   const [busy, setBusy] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [history, setHistory] = useState(null)
   const [recent, setRecent] = useState([])
   const [tab, setTab] = useState('upload')
   const [notice, setNotice] = useState('')
   const [maxBytes, setMaxBytes] = useState(20971520)
 
   async function uploaded(data, nextTab = 'overview') {
-    setDataset(data)
-    setProfile(null)
-    setHistory(null)
-    setFindings([])
-    setRecommendations([])
     setError('')
-    setLoading(true)
+    setNotice('')
     setTab(nextTab)
     try {
-      const [p, f, r, h] = await Promise.all(
-        ['profile', 'issues', 'recommendations', 'history'].map((endpoint) =>
-          api(`datasets/${data.id}/${endpoint}/`),
+      const currentDataset = await loadDataset(data)
+      if (!currentDataset) return false
+      setRecent((items) =>
+        [currentDataset, ...items.filter((item) => item.id !== data.id)].slice(
+          0,
+          8,
         ),
       )
-      if (
-        p.source_version !== f.source_version ||
-        p.source_version !== r.source_version
-      )
-        throw new Error(
-          'The dataset changed while loading. Reopen it from Recent datasets.',
-        )
-      setDataset({ ...data, source_version: p.source_version })
-      setProfile(p)
-      setFindings(f.findings)
-      setRecommendations(r.recommendations)
-      setHistory(h)
-      setRecent((items) =>
-        [data, ...items.filter((d) => d.id !== data.id)].slice(0, 8),
-      )
+      return true
     } catch (err) {
       setError(err.message)
-    } finally {
-      setLoading(false)
+      return false
     }
   }
   async function previewOperation(recommendation) {
@@ -127,10 +114,11 @@ export default function App() {
       const file = new File([await response.blob()], 'synthetic-sample.csv', {
         type: 'text/csv',
       })
-      await uploaded(await uploadCsv(file, () => {}))
-      setNotice(
-        'Synthetic demonstration dataset loaded. These records are invented for testing.',
-      )
+      if (await uploaded(await uploadCsv(file, () => {}))) {
+        setNotice(
+          'Synthetic demonstration dataset loaded. These records are invented for testing.',
+        )
+      }
     } catch (err) {
       setError(err.message)
     } finally {
@@ -270,83 +258,12 @@ export default function App() {
             </div>
           )}
           {tab === 'upload' ? (
-            <>
-              <div className="page-intro">
-                <span className="eyebrow">
-                  A LITTLE CLARITY GOES A LONG WAY
-                </span>
-                <h1>Get to know your data.</h1>
-                <p>
-                  Find the gaps, understand the unusual, and make thoughtful
-                  changes.
-                  <br className="desktop-break" /> A clearer dataset starts with
-                  a closer look.
-                </p>
-              </div>
-              <div className="workflow-strip">
-                {[
-                  'Upload a CSV',
-                  'Explore findings',
-                  'Preview & approve',
-                  'Export a new copy',
-                ].map((step, i) => (
-                  <div key={step}>
-                    <span>{i + 1}</span>
-                    {step}
-                    {i < 3 && <Icon name="arrow" size={16} />}
-                  </div>
-                ))}
-              </div>
-              <div className="upload-grid">
-                <article className="card upload-card">
-                  <Upload
-                    onUploaded={uploaded}
-                    maxBytes={maxBytes}
-                    disabled={disabled}
-                  />
-                  <div className="sample-row">
-                    <span>Just exploring?</span>
-                    <button
-                      className="text-button"
-                      onClick={loadSample}
-                      disabled={disabled}
-                    >
-                      Try a synthetic sample <Icon name="arrow" size={16} />
-                    </button>
-                  </div>
-                </article>
-                <div className="principles">
-                  <div className="principle">
-                    <Icon name="chart" />
-                    <h3>See the whole picture</h3>
-                    <p>
-                      Column profiles, missing values, duplicates, and patterns
-                      worth investigating.
-                    </p>
-                  </div>
-                  <div className="principle">
-                    <Icon name="search" />
-                    <h3>Understand the “why”</h3>
-                    <p>
-                      Clear evidence and practical suggestions, with assumptions
-                      and risks explained.
-                    </p>
-                  </div>
-                  <div className="principle">
-                    <Icon name="shield" />
-                    <h3>Stay in control</h3>
-                    <p>
-                      Review every change before it happens. Your original
-                      always stays intact.
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <p className="footer-note">
-                Designed for small-to-medium CSVs. No quality score, no
-                automatic cleaning, no external AI services.
-              </p>
-            </>
+            <UploadPage
+              onUploaded={uploaded}
+              maxBytes={maxBytes}
+              disabled={disabled}
+              onSample={loadSample}
+            />
           ) : (
             <>
               <div className="dataset-heading">

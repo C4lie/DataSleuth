@@ -1,8 +1,8 @@
-"""Bounded, JSON-safe diagnostics; raw input strings are never replaced."""
-
 import math
+
 import numpy as np
 import pandas as pd
+
 from .validators import missing_mask
 
 
@@ -49,7 +49,7 @@ def column_profile(name: str, series: pd.Series) -> dict:
         summary["type"] = "numeric"
         scale = max(float(numeric.abs().max()), 1.0)
         scaled = numeric / scale
-        # Scale first to avoid overflow for valid but extreme finite numbers.
+        # Scale first to avoid overflow.
         summary["statistics"] = {
             "min": finite_number(numeric.min()),
             "max": finite_number(numeric.max()),

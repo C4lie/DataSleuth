@@ -1,14 +1,17 @@
 import hashlib
+
 from django.conf import settings
 from django.core import signing
-from django.db import transaction, IntegrityError, OperationalError
+from django.db import IntegrityError, OperationalError, transaction
 from rest_framework.exceptions import APIException
+
 from engine.cleaner import clean, csv_bytes
-from engine.validators import DataError, parse_csv
-from engine.profiler import profile_dataset
 from engine.detectors import detect_issues
-from .models import Dataset, DatasetVersion, CleaningOperation
-from .storage import read_bytes, save_bytes, private_path
+from engine.profiler import profile_dataset
+from engine.validators import DataError, parse_csv
+
+from .models import CleaningOperation, Dataset, DatasetVersion
+from .storage import private_path, read_bytes, save_bytes
 
 
 class Conflict(APIException):
@@ -16,6 +19,11 @@ class Conflict(APIException):
     default_detail = (
         "The source version changed. Refresh and preview the operation again."
     )
+
+
+class DatabaseUnavailable(APIException):
+    status_code = 503
+    default_detail = "The database is busy or unavailable. Please retry shortly."
 
 
 def source_frame(version):
@@ -117,7 +125,7 @@ def apply(dataset, data) -> DatasetVersion:
                 profile=profile_dataset(result.frame),
                 findings=detect_issues(result.frame),
             )
-            # Compare-and-swap also protects backends without row-level locking.
+            # Keep the version check atomic on SQLite.
             changed = Dataset.objects.filter(
                 id=current.id, latest_version=version
             ).update(latest_version=output)
@@ -138,10 +146,14 @@ def apply(dataset, data) -> DatasetVersion:
                 },
             )
         return output
-    except (IntegrityError, OperationalError) as exc:
+    except IntegrityError as exc:
         if name:
             private_path(name).unlink(missing_ok=True)
         raise Conflict() from exc
+    except OperationalError as exc:
+        if name:
+            private_path(name).unlink(missing_ok=True)
+        raise DatabaseUnavailable() from exc
     except Exception:
         if name:
             private_path(name).unlink(missing_ok=True)

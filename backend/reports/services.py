@@ -2,10 +2,11 @@ from datasets.models import CleaningOperation
 
 
 def operation_log(dataset) -> dict:
+    version = dataset.latest_version
     operations = []
-    for op in CleaningOperation.objects.filter(dataset=dataset).order_by(
-        "created_at", "id"
-    ):
+    for op in CleaningOperation.objects.filter(
+        dataset=dataset, output_version__number__lte=version.number
+    ).order_by("created_at", "id"):
         operations.append(
             {
                 "id": str(op.id),
@@ -23,6 +24,7 @@ def operation_log(dataset) -> dict:
         )
     return {
         "dataset_id": str(dataset.id),
+        "source_version": str(version.id),
         "operations": operations,
         "versions": [
             {
@@ -33,7 +35,9 @@ def operation_log(dataset) -> dict:
                 "created_at": v.created_at.isoformat(),
                 "row_count": v.profile.get("row_count"),
             }
-            for v in dataset.versions.order_by("number")
+            for v in dataset.versions.filter(number__lte=version.number).order_by(
+                "number"
+            )
         ],
     }
 

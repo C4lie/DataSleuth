@@ -1,4 +1,9 @@
-"""Explainable fixed rules; no external AI or automatic transformations."""
+def expected_impact(operation: str, count: int) -> str:
+    if operation == "review":
+        return "No data change; investigate manually."
+    if operation == "convert_numeric":
+        return "All rows are checked; numeric formatting and invalid/missing tokens may change. The preview calculates the exact impact."
+    return f"Up to {count} flagged rows may be affected; the preview calculates the exact impact."
 
 
 def recommend(findings: list[dict], profile: dict) -> list[dict]:
@@ -87,15 +92,7 @@ def recommend(findings: list[dict], profile: dict) -> list[dict]:
                     "reason": reason,
                     "assumptions": assumptions,
                     "risk": risk,
-                    "expected_impact": (
-                        "No data change; investigate manually."
-                        if operation == "review"
-                        else (
-                            "All rows are checked; numeric formatting and invalid/missing tokens may change. The preview calculates the exact impact."
-                            if operation == "convert_numeric"
-                            else f'Up to {issue["count"]} flagged rows may be affected; the preview calculates the exact impact.'
-                        )
-                    ),
+                    "expected_impact": expected_impact(operation, issue["count"]),
                     "requires_preview": operation != "review",
                 }
             )
