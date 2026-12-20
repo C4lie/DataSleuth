@@ -21,4 +21,4 @@ These features remain outside the CSV-only MVP. Start only after MVP acceptance 
 | V2 | Cloud object storage | Private objects, authorization, retention and backup policy |
 | Later | API integrations/connectors | Explicit source permissions, secret management, bounded ingestion |
 
-External release work still needed: 3–5 user interviews, five-person usability test, licensed representative public dataset evaluation, public repository setup, screen-recorded demo and verified hosting. These are not implemented product features or achieved success measures.
+External release work still needed: 3–5 user interviews, five-person usability test, licensed representative public dataset evaluation, screen-recorded demo and verified hosting. These are not implemented product features or achieved success measures.

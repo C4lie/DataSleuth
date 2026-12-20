@@ -35,7 +35,7 @@ Back up private storage and SQLite together while the app is stopped. Restore th
 ## Before any hosted deployment
 
 1. Decide whether it is a trusted, access-restricted single-user demo or a multi-user service. Add and test authentication/ownership before public multi-user use. Do not treat opaque UUIDs as authorization.
-2. Install patched supported Python/Node runtimes and re-run pinned dependencies, tests/build and dependency audits on the host. Current verification is Windows/Python 3.11.9/Node 24.0.2; CI is configured but has not run on GitHub.
+2. Install patched supported Python/Node runtimes and re-run pinned dependencies, tests/build and dependency audits on the host. Local verification used Windows/Python 3.11.9/Node 24.0.2; [hosted Linux CI](https://github.com/C4lie/DataSleuth/actions/runs/50591444461) also passed installation, lint, format, migration, test and build checks.
 3. Set `DJANGO_DEBUG=0`, a cryptographically random persistent `DJANGO_SECRET_KEY` of at least 50 characters, explicit `DJANGO_ALLOWED_HOSTS`, and an absolute private persistent `DATASLEUTH_STORAGE` directory. Never commit the key. Changing it invalidates outstanding previews.
 4. Serve the built frontend and `/api` under one HTTPS origin. Preserve the public Host header; configure proxy HTTPS trust only for a controlled proxy. Use a production WSGI server. `runserver` and Vite are development tools.
 5. Enforce a reverse-proxy request cap (for example 21 MiB to allow multipart overhead for a 20 MiB file), request timeouts, rate limits and private storage quotas. Django additionally enforces actual file bytes. Do not mount uploads as static/media.

@@ -10,11 +10,11 @@ Reviewed the processing engine, Django API/services/models/migrations, React com
 - Standardized Python imports, simplified nested rendering/conditionals, removed redundant CSS overrides and unused font declarations, and shortened existing comments. Django migration headers were retained.
 - Updated README, API docs, requirement mapping and test report. Local checks pass: 41 backend tests, 11 frontend tests, Python/JavaScript lint and formatting, migration consistency, dependency checks and production build.
 
-GitHub publication and hosted CI results will be recorded after remote verification. No private uploads, local database or `.env` files are part of the publication.
+Published `main` at commit `3faf060`. Both GitHub-hosted backend and frontend jobs passed in [CI run 1](https://github.com/C4lie/DataSleuth/actions/runs/50591444461). README, progress, test report and the existing local release tag were verified remotely. No private uploads, local database or `.env` files are part of the publication.
 
 ## Current milestone and scope
 
-**M8 local engineering/release preparation complete.** The CSV-only local single-user MVP supports the full upload → validate → profile → findings → recommendations → preview → explicit approval → immutable output → CSV/log/report download workflow. The documented automated suite and browser checks pass. Public deployment, public repository and human usability/research criteria remain pending and are not claimed complete.
+**M8 local engineering/release preparation complete.** The CSV-only local single-user MVP supports the full upload → validate → profile → findings → recommendations → preview → explicit approval → immutable output → CSV/log/report download workflow. The documented automated suite and browser checks pass. The source repository and CI are published. Public application hosting and human usability/research criteria remain pending.
 
 Complete source PRD v1.0 sections 1–22 and AGENTS.md were read before planning or code changes. The initial workspace contained only those documents. They were preserved. [Implementation plan and requirement mapping](IMPLEMENTATION_PLAN.md), [decisions](DECISIONS.md), [API](API_DOCUMENTATION.md), [test report](TEST_REPORT.md), [security/deployment review](SECURITY_AND_DEPLOYMENT.md) and [future backlog](FUTURE_BACKLOG.md) are maintained.
 
@@ -31,7 +31,7 @@ Complete source PRD v1.0 sections 1–22 and AGENTS.md were read before planning
 | DS-007 apply/export/history | Done | Immutable chain, source hash unchanged, stale/tamper/expiry/mismatch rejection; CSV round trip/formula escaping; JSON log/report and browser download |
 | DS-008 dashboard | Done locally | Responsive upload, recent datasets, overview, columns, charts, filtered findings/details, modal, history/exports; real desktop/mobile screenshots |
 | DS-009 security/integration QA | Done for documented scope | 41 backend tests + 11 frontend tests, lint/format/build/migration/dependency checks; browser and live HTTP flow; security limitations documented |
-| DS-010 deployment/portfolio | Partially complete | README, screenshots, architecture/API/test/security docs and CI created; actual deployment/public GitHub/demo recording/human validation pending |
+| DS-010 deployment/portfolio | Partially complete | Public GitHub repository, README, screenshots, technical docs and passing hosted CI; application hosting/demo recording/human validation pending |
 
 ## Final verification commands and results
 
@@ -82,10 +82,10 @@ The frontend workflow test uses mocked HTTP responses. Real backend HTTP/browser
 
 ## Remaining limitations and exact next step
 
-No known blocker remains for the documented local workflow. The app is UTF-8/BOM comma-CSV only, synchronous, bounded and single-user with no authentication or automated retention/deletion. Browser examples are bounded/truncated; statistics and warnings depend on context. Export prefixes can change negative-number strings, and spreadsheet re-saving may remove protection. No independent penetration or concurrent load test, external-host clean installation, remote CI or deployment is claimed.
+No known blocker remains for the documented local workflow. The app is UTF-8/BOM comma-CSV only, synchronous, bounded and single-user with no authentication or automated retention/deletion. Browser examples are bounded/truncated; statistics and warnings depend on context. Export prefixes can change negative-number strings, and spreadsheet re-saving may remove protection. Hosted Linux CI installs dependencies and passes the documented checks. Manual installation/startup on another host, penetration/load testing and application hosting remain unverified.
 
 **Next exact task:** run the PRD's five-person beginner usability acceptance session using the synthetic sample, record finding/recommendation comprehension and time-to-insight, and prioritize any observed fixes. Then decide on an access-restricted demo hosting target and apply `SECURITY_AND_DEPLOYMENT.md` before any public exposure. Do not begin the separate future-feature backlog before acceptance/review.
 
 ## Session changelog
 
-18–19 December 2026: sequentially established and verified foundation, upload, profile, detectors, recommendations, preview/confirmation, immutable versions/audit, exports/report, dashboard and release checks. Git commits `2bad117` (foundation), `5bc9e7c` (diagnostics/cleaning) and `2b99210` (dashboard/QA/release preparation) preserve the milestones. `feat/mvp-release` was fast-forwarded into `main` after checks passed. The local release is tagged `v0.1.0-local`; no history was rewritten or force-pushed. No remote is configured and nothing was published.
+18–19 December 2026: sequentially established and verified foundation, upload, profile, detectors, recommendations, preview/confirmation, immutable versions/audit, exports/report, dashboard and release checks. Git commits `2bad117` (foundation), `5bc9e7c` (diagnostics/cleaning) and `2b99210` (dashboard/QA/release preparation) preserve the milestones. `feat/mvp-release` was fast-forwarded into `main` after checks passed. The local release is tagged `v0.1.0-local`; no history was rewritten or force-pushed. This initial milestone was local; the later GitHub publication is recorded above.

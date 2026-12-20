@@ -27,7 +27,7 @@ One dataset root has immutable versions and a current version pointer. Preview b
 | MVP-11; §8 | React components/CSS/chart dashboard | 11 component/workflow tests; desktop/390×844 browser check; keyboard-accessible native controls/dialog | Done locally; five-user usability unverified |
 | MVP-12; §15 | backend/tests; frontend tests | 41 backend + 11 frontend tests; full API and UI regression flow | Done for documented suite |
 | §13–14 | Settings, middleware, private storage, bounds, safe errors, benchmark | test_security.py/edge/export tests; measured 3.173 s on 10,000×6 fixture | Reviewed within local boundary; hosted/load testing pending |
-| §18–19 | README, CI, test/security/API docs, screenshots | Pinned installs, tests/lint/format/build/migrations and local startup pass | Local docs/preparation Done; remote CI, demo and public repository pending |
+| §18–19 | README, CI, test/security/API docs, screenshots | Pinned installs, tests/lint/format/build/migrations and local startup pass | Public repository and hosted CI verified; application demo/hosting and human validation pending |
 
 Evidence and limitations: [test report](TEST_REPORT.md), [security/deployment review](SECURITY_AND_DEPLOYMENT.md) and [current progress](PROGRESS.md). Status is scoped to the documented local environment; human success measures and public deployment are not inferred from automated tests.
 
@@ -51,7 +51,7 @@ Django tests for API and engine; React Testing Library for upload/errors/finding
 
 ## Timeline
 
-PRD baseline: 40–60 focused hours, roughly 2–3 weeks; estimates are planning assumptions, not promises. Week 1 foundation/upload/profile; week 2 detection/recommendations/dashboard; week 3 safe cleaning/export/release checks. Continue sequentially during autonomous sessions until a verified milestone or genuine blocker. User research (3–5 interviews), public dataset licensing review, public repository/demo and pilot usability remain external release activities; synthetic fixtures allow engineering to proceed.
+PRD baseline: 40–60 focused hours, roughly 2–3 weeks; estimates are planning assumptions, not promises. Week 1 foundation/upload/profile; week 2 detection/recommendations/dashboard; week 3 safe cleaning/export/release checks. Continue sequentially during autonomous sessions until a verified milestone or genuine blocker. User research (3–5 interviews), public dataset licensing review, application demo/hosting and pilot usability remain external release activities; synthetic fixtures allow engineering to proceed.
 
 ## Definition of done
 

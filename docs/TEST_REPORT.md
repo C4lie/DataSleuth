@@ -44,6 +44,17 @@ Command: `.venv/Scripts/python.exe backend/benchmark.py --rows 10000`.
 
 Platform string: `Windows-10-10.0.26300-SP0`; Python 3.11.9. Memory tracing was enabled, which affects timing. This excludes HTTP/database work and does not measure total process RSS. It satisfies the PRD's <30-second small-sample target for this fixture on this machine; no claim is made for all 20 MiB files, maximum cells, other machines or hosted throughput.
 
+## GitHub Actions verification
+
+[Run 1](https://github.com/C4lie/DataSleuth/actions/runs/50591444461) verified commit `3faf060` on the GitHub-hosted Linux runners. Both jobs completed successfully:
+
+| Job | Checks |
+| --- | --- |
+| Backend | Pinned dependency install, Ruff (including imports), Black, migration consistency, 41 Django tests |
+| Frontend | Clean npm install, ESLint, Prettier, 11 tests across seven files, production build |
+
+The published README, progress tracker and test report were read back from GitHub. The remote main ref matches the reviewed local commit; private storage, the local SQLite database and `.env` remain untracked.
+
 ## Still unverified
 
-Five-user finding/recommendation comprehension targets, beginner usability observation, 3–5 discovery interviews, competitive user testing, three licensed public dataset evaluations, clean-machine installation on a different host, GitHub-hosted CI, public deployment, independent penetration testing and concurrent load behavior. No user counts, accuracy, time savings or deployment success are invented.
+Five-user finding/recommendation comprehension targets, beginner usability observation, 3–5 discovery interviews, competitive user testing, three licensed public dataset evaluations, manual fresh-machine startup, public application deployment, independent penetration testing and concurrent load behavior. No user counts, accuracy, time savings or deployment success are invented.
