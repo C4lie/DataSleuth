@@ -16,8 +16,8 @@ These features remain outside the CSV-only MVP. Start only after MVP acceptance 
 | V1.3 | Distribution drift | Sample size/statistical assumptions and baseline selection |
 | Later | Advanced anomaly detection | Measured IQR limitations; Scikit-learn/Isolation Forest only if justified |
 | V2 | Background processing | Demonstrated synchronous timeout/memory bottleneck first |
-| V2 | User authentication | Mandatory before public multi-user use; per-endpoint ownership tests |
-| V2 | PostgreSQL migration | Concurrency need, migration and transactional tests |
+| V2 | User authentication | Account recovery and authenticated multi-device access; anonymous owner isolation is implemented |
+| Hosting scope | PostgreSQL migration (implemented for public mode) | Concurrency need, migration and transactional tests |
 | V2 | Cloud object storage | Private objects, authorization, retention and backup policy |
 | Later | API integrations/connectors | Explicit source permissions, secret management, bounded ingestion |
 

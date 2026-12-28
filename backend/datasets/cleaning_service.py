@@ -11,7 +11,7 @@ from engine.profiler import profile_dataset
 from engine.validators import DataError, parse_csv
 
 from .models import CleaningOperation, Dataset, DatasetVersion
-from .storage import private_path, read_bytes, save_bytes
+from .storage import discard_file, lock_storage, read_bytes, save_bytes
 
 
 class Conflict(APIException):
@@ -91,11 +91,8 @@ def apply(dataset, data) -> DatasetVersion:
     name = None
     try:
         with transaction.atomic():
-            current = (
-                Dataset.objects.select_for_update()
-                .select_related("latest_version")
-                .get(id=dataset.id)
-            )
+            lock_storage()
+            current = Dataset.objects.select_for_update().get(id=dataset.id)
             version = current.latest_version
             if data["source_version"] != version.id:
                 raise Conflict()
@@ -148,13 +145,13 @@ def apply(dataset, data) -> DatasetVersion:
         return output
     except IntegrityError as exc:
         if name:
-            private_path(name).unlink(missing_ok=True)
+            discard_file(name)
         raise Conflict() from exc
     except OperationalError as exc:
         if name:
-            private_path(name).unlink(missing_ok=True)
+            discard_file(name)
         raise DatabaseUnavailable() from exc
     except Exception:
         if name:
-            private_path(name).unlink(missing_ok=True)
+            discard_file(name)
         raise

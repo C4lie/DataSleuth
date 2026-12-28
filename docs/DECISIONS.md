@@ -1,5 +1,17 @@
 # DataSleuth decisions
 
+## Public hosting decisions — 28 December 2026
+
+The user approved a public app with private visitor uploads and free hosting, then explicitly selected the connected Free Supabase organization. This expands the original local-only boundary; account registration remains deferred. Anonymous signed, Secure/HttpOnly/SameSite cookies identify visitors. They authorize every dataset lookup; UUIDs alone never grant access. CSRF is enforced even for anonymous sessions, and private responses are never cached.
+
+Vercel Hobby runs React and Django together using Services (currently Beta on all plans), keeping one origin and the existing stack. Supabase Free PostgreSQL persists metadata and private file bytes. A dedicated non-public schema, backend-only database role, RLS, no public schema grants and verified TLS protect database access. The runtime role cannot create tables; the migration role is disabled between releases. Credentials stay in provider secret stores and ignored local configuration.
+
+For this bounded demo, a separate private byte table avoids adding an object-storage API and another backend credential. Original/output names and metadata remain separate; byte writes participate in the same transaction as immutable versions. It is deliberately capped at 100 MiB and twenty datasets, not intended as large-file storage. Local SQLite/filesystem behavior is preserved. An object-storage backend is the next appropriate step if actual demand exceeds these limits.
+
+The free function request limit requires a 4 MiB hosted CSV cap; local defaults stay 20 MiB. Hosted processing also caps rows, columns, cells, output size and versions. Three datasets per visitor, database-backed rate counters and global storage/dataset limits constrain abuse across serverless instances. These controls cannot guarantee availability against attacks or eliminate hosting quotas.
+
+Public dataset access expires 24 hours after upload. Daily authorized cleanup and upload-triggered cleanup remove expired public records and bytes; physical deletion is periodic, not an exact-time promise. Provider recovery systems and logs follow provider retention. The upload screen discloses hosted processing and requires acknowledgement; sensitive data is unsuitable for this portfolio demo. Clearing cookies loses access. No external AI receives data.
+
 ## Publication review
 
 The MVP scope and stack are unchanged. Dataset responses are now loaded together by `useDataset`, with history carrying the same source-version marker as diagnostics. History queries stop at that version to remain consistent during a concurrent apply. Database availability errors return 503; stale versions retain 409. Regression tests cover both behaviors. Ruff also checks import order through the root tooling configuration.

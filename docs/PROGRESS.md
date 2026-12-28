@@ -1,5 +1,13 @@
 # DataSleuth progress
 
+## Public deployment preparation — 28 December 2026
+
+- P1 implemented: signed private browser sessions, ownership on every dataset endpoint, CSRF for anonymous writes, security headers, frontend bootstrap and upload acknowledgement.
+- P2 implemented: transactional private PostgreSQL file storage, global/per-visitor quotas, shared rate counters, 24-hour access expiry and authorized periodic cleanup. Local mode is preserved.
+- Verified 53 backend and 13 frontend tests; frontend lint passes. Real Supabase PostgreSQL runtime-role upload → preview → confirm → new version → export and foreign-access denial passed; original bytes stayed unchanged. Runtime CREATE TABLE was denied. Disposable synthetic records from that check were removed.
+- Created separate DataSleuth projects on the connected Supabase Free organization and Vercel Hobby team. Existing projects were not changed. No paid upgrade was authorized or performed.
+- P3 in progress: configure protected preview, build, then verify real HTTP/browser workflow and publish production. Awaiting the project's transaction-pooler hostname (not a password), which the connector does not expose. No public URL is claimed yet.
+
 ## Publication review — 20 December 2026
 
 Reviewed the processing engine, Django API/services/models/migrations, React components, styles, tests, fixtures, configuration, dependencies, CI and documentation before publication to [C4lie/DataSleuth](https://github.com/C4lie/DataSleuth).

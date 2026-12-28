@@ -4,7 +4,9 @@ import uuid
 
 from django.conf import settings
 from django.http import JsonResponse
+from rest_framework.exceptions import Throttled
 
+from .limits import check_request
 from .upload_handlers import BoundedUploadHandler
 
 logger = logging.getLogger("datasleuth")
@@ -15,7 +17,29 @@ class LocalAPIGuard:
         self.get_response = get_response
 
     def __call__(self, request):
+        response = self.handle(request)
         if request.path.startswith("/api/"):
+            response["Cache-Control"] = "no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Referrer-Policy"] = "no-referrer"
+        response["X-Frame-Options"] = "DENY"
+        response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if not settings.DEBUG:
+            response["Content-Security-Policy"] = (
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data:; connect-src 'self'; font-src 'self'; "
+                "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            )
+        return response
+
+    def handle(self, request):
+        if request.path.startswith("/api/"):
+            try:
+                check_request(request)
+            except Throttled as exc:
+                response = JsonResponse({"detail": str(exc.detail)}, status=429)
+                response["Retry-After"] = str(exc.wait)
+                return response
             started = time.perf_counter()
             job_id = uuid.uuid4().hex
             if request.method not in ("GET", "HEAD", "OPTIONS"):
@@ -50,6 +74,5 @@ class LocalAPIGuard:
             response["X-Request-ID"] = job_id
             response["Cache-Control"] = "no-store"
             response["X-Content-Type-Options"] = "nosniff"
-            response["Referrer-Policy"] = "same-origin"
             return response
         return self.get_response(request)

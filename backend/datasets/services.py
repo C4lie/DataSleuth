@@ -6,7 +6,7 @@ from engine.profiler import profile_dataset
 from engine.validators import DataError, parse_csv
 
 from .models import Dataset, DatasetVersion
-from .storage import private_path, save_bytes
+from .storage import discard_file, lock_storage, save_bytes
 
 
 def metadata(dataset: Dataset) -> dict:
@@ -20,7 +20,7 @@ def metadata(dataset: Dataset) -> dict:
     }
 
 
-def upload(file) -> Dataset:
+def upload(file, owner=None) -> Dataset:
     if file.size > settings.MAX_UPLOAD_BYTES:
         raise DataError(
             f"File exceeds the configured {settings.MAX_UPLOAD_BYTES:,}-byte limit."
@@ -34,11 +34,23 @@ def upload(file) -> Dataset:
         settings.MAX_COLUMNS,
         settings.MAX_CELLS,
     )
-    name, digest = save_bytes(data, original=True)
+    name = None
     try:
         with transaction.atomic():
+            lock_storage()
+            if settings.PUBLIC_MODE:
+                if Dataset.objects.count() >= settings.MAX_PUBLIC_DATASETS:
+                    raise DataError("The demo is at capacity. Please try again later.")
+                if (
+                    Dataset.objects.filter(owner=owner).count()
+                    >= settings.MAX_VISITOR_DATASETS
+                ):
+                    raise DataError(
+                        "This browser reached its three-dataset limit. Export your work and wait for expiry."
+                    )
+            name, digest = save_bytes(data, original=True)
             dataset = Dataset.objects.create(
-                original_filename=file.name, file_size=len(data)
+                original_filename=file.name, file_size=len(data), owner=owner
             )
             version = DatasetVersion.objects.create(
                 dataset=dataset,
@@ -52,5 +64,6 @@ def upload(file) -> Dataset:
         return dataset
     except Exception:
         # Remove the new file if the transaction fails.
-        private_path(name).unlink(missing_ok=True)
+        if name:
+            discard_file(name)
         raise

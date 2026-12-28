@@ -3,7 +3,11 @@ import { vi, test, expect, beforeAll } from 'vitest'
 import App from './App'
 import { api, uploadCsv } from './services/api'
 
-vi.mock('./services/api', () => ({ api: vi.fn(), uploadCsv: vi.fn() }))
+vi.mock('./services/api', () => ({
+  api: vi.fn(),
+  uploadCsv: vi.fn(),
+  session: vi.fn().mockResolvedValue({ public_mode: false }),
+}))
 vi.mock('./components/Charts', () => ({
   default: () => <p>Distribution charts</p>,
 }))
@@ -98,6 +102,9 @@ test('upload through preview and explicit confirmation refreshes version and his
   })
   uploadCsv.mockResolvedValue(dataset)
   render(<App />)
+  await waitFor(() =>
+    expect(screen.getByLabelText('Choose CSV file')).toBeEnabled(),
+  )
   fireEvent.change(screen.getByLabelText('Choose CSV file'), {
     target: { files: [new File(['age\n30\nNA'], 'example.csv')] },
   })

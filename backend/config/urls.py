@@ -1,12 +1,18 @@
 from django.conf import settings
 from django.urls import path
-from rest_framework.decorators import api_view
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+)
 from rest_framework.response import Response
 
 from datasets import views
 
 
 @api_view(["GET"])
+@authentication_classes([])
+@permission_classes([])
 def health(request):
     return Response(
         {
@@ -24,6 +30,8 @@ def health(request):
 
 urlpatterns = [
     path("api/health/", health),
+    path("api/session/", views.visitor_session),
+    path("api/maintenance/", views.maintenance),
     path("api/datasets/", views.dataset_list),
     path("api/datasets/upload/", views.upload),
     path("api/datasets/<uuid:dataset_id>/profile/", views.profile),

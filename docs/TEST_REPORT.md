@@ -58,3 +58,9 @@ The published README, progress tracker and test report were read back from GitHu
 ## Still unverified
 
 Five-user finding/recommendation comprehension targets, beginner usability observation, 3–5 discovery interviews, competitive user testing, three licensed public dataset evaluations, manual fresh-machine startup, public application deployment, independent penetration testing and concurrent load behavior. No user counts, accuracy, time savings or deployment success are invented.
+
+## Public deployment preparation — 28 December 2026
+
+53 backend tests pass, including private two-visitor endpoint isolation, anonymous CSRF enforcement, cookie tampering, expiry, database-file rollback, quota/capacity, rate limiting, cron authorization and production headers/TLS configuration. 13 frontend tests pass, including shared session bootstrap and CSRF headers. Frontend workflow test now waits for its session to be ready before choosing a file, matching the disabled UI state.
+
+A real PostgreSQL synthetic check passed upload, preview, explicit approval, immutable output, safe download and rejection of a second visitor. Original stored bytes were unchanged; runtime schema creation was denied. TLS validated the Supabase CA and hostname. The migration role was disabled after migrations. No public HTTP deployment or external penetration test has passed yet.

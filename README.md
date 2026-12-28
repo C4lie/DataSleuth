@@ -4,7 +4,7 @@
 
 DataSleuth profiles CSV files, flags common data-quality issues, and previews changes before saving a separate cleaned version. Each approved operation is recorded in a downloadable log. Original files stay unchanged.
 
-The local CSV-only MVP is implemented. Public deployment and human usability targets are not yet verified. Scope follows the supplied [PRD](DataSleuth_Product_Requirements_Document.docx) and [AGENTS.md](AGENTS.md). See [progress](docs/PROGRESS.md), [test evidence](docs/TEST_REPORT.md) and [requirements traceability](docs/IMPLEMENTATION_PLAN.md).
+The local CSV-only MVP is implemented. A public deployment is in preparation with private browser sessions, CSRF protection, quotas and PostgreSQL storage. No live public deployment is claimed yet; human usability targets remain unverified. Scope follows the supplied [PRD](DataSleuth_Product_Requirements_Document.docx) and [AGENTS.md](AGENTS.md). See [progress](docs/PROGRESS.md), [test evidence](docs/TEST_REPORT.md) and [requirements traceability](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -51,7 +51,7 @@ backend/
   benchmark.py                Deterministic profiling measurement
 storage/                      Ignored private files; never served as media
 docs/                         Plan, progress, decisions, API, tests, security, screenshots
-.github/workflows/ci.yml       Backend/frontend checks; remote execution unverified
+.github/workflows/ci.yml       Backend/frontend verification in GitHub Actions
 ```
 
 ## Install and run
@@ -188,4 +188,10 @@ No public deployment, login, HTML report, Excel/JSON ingestion, custom rules or 
 
 ## Roadmap
 
-The [separate future backlog](docs/FUTURE_BACKLOG.md) covers format support, custom rules, ML-readiness/imbalance/leakage warnings, version/schema/distribution comparison, advanced anomalies, background processing, authentication, PostgreSQL, private object storage and integrations. These features have not been started. Immediate release follow-up is pilot usability validation and a decision about access-restricted demo hosting.
+The [separate future backlog](docs/FUTURE_BACKLOG.md) covers format support, custom rules, ML-readiness/imbalance/leakage warnings, version/schema/distribution comparison, advanced anomalies, background processing, account authentication, private object storage and integrations. PostgreSQL and anonymous visitor isolation were advanced under the user-approved public deployment scope; the other backlog features remain deferred. Immediate release follow-up is public hosting verification and pilot usability validation.
+
+## Public hosting
+
+Public mode adds private anonymous browser sessions, CSRF protection, owner checks, database-backed quotas/rate limiting and temporary PostgreSQL storage. It preserves the local workflow. Hosting is being prepared on Vercel Hobby and Supabase Free; no live demo URL is claimed until verified. See the [deployment runbook](docs/DEPLOYMENT.md) and [security boundary](docs/SECURITY_AND_DEPLOYMENT.md).
+
+The hosted demo uses a 4 MiB cap to fit the provider request limit; local defaults remain 20 MiB. Public records expire after 24 hours and cleanup is periodic. Clearing cookies loses access. Upload only non-sensitive, disposable data; free services can pause or exhaust their quotas. No service can be guaranteed unhackable.

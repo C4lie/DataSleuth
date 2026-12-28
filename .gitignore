@@ -2,7 +2,9 @@
 __pycache__/
 *.py[cod]
 .env
+.env.*
 !.env.example
+.vercel/
 *.sqlite3
 storage/*
 !storage/.gitkeep

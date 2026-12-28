@@ -1,5 +1,10 @@
-export async function api(path, options = {}) {
-  const response = await fetch(`/api/${path}`, options)
+let sessionPromise
+
+async function request(path, options = {}) {
+  const response = await fetch(`/api/${path}`, {
+    credentials: 'same-origin',
+    ...options,
+  })
   let data
   try {
     data = await response.json()
@@ -13,10 +18,29 @@ export async function api(path, options = {}) {
   return data
 }
 
-export function uploadCsv(file, onProgress) {
+export function session() {
+  sessionPromise ??= request('session/').catch((error) => {
+    sessionPromise = undefined
+    throw error
+  })
+  return sessionPromise
+}
+
+export async function api(path, options = {}) {
+  const visitor = await session()
+  const headers = new Headers(options.headers)
+  if (visitor.csrf_token && !['GET', 'HEAD'].includes(options.method || 'GET'))
+    headers.set('X-CSRFToken', visitor.csrf_token)
+  return request(path, { ...options, headers })
+}
+
+export async function uploadCsv(file, onProgress) {
+  const visitor = await session()
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', '/api/datasets/upload/')
+    if (visitor.csrf_token)
+      xhr.setRequestHeader('X-CSRFToken', visitor.csrf_token)
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.round((100 * e.loaded) / e.total))
     }
@@ -36,6 +60,7 @@ export function uploadCsv(file, onProgress) {
     }
     const body = new FormData()
     body.append('file', file)
+    body.append('consent', '1')
     xhr.send(body)
   })
 }

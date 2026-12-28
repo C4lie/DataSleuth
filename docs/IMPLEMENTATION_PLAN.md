@@ -1,5 +1,9 @@
 # DataSleuth implementation plan
 
+## Public deployment milestone
+
+User-approved scope: a free public application where each visitor's uploads remain private. Preserve the local MVP. P1 adds anonymous visitor sessions, endpoint ownership, CSRF, production headers and regression tests (`config`, `datasets`, frontend API client). P2 adds persistent private hosted storage, quotas/rate limits and expiry controls with tests. P3 configures the free hosting project, verifies production settings and the real two-visitor workflow, then publishes deployment evidence. No public release before isolation and persistence checks pass. Free-provider limits and any blocking account setup must be documented.
+
 ## Source and product overview
 
 Source of truth: complete PRD v1.0 (18 December 2026), sections 1–22, and root AGENTS.md. Build a local single-user CSV diagnostics and safe cleaning application for learners and junior analysts. The differentiator is explanation → recommendation → preview → explicit approval → immutable output → audit trail. No overall quality score or claim of universal cleanliness.
@@ -8,7 +12,7 @@ Source of truth: complete PRD v1.0 (18 December 2026), sections 1–22, and root
 
 React/Vite JavaScript client → same-origin `/api` (Vite development proxy) → Django REST Framework → dataset services → independent Pandas/NumPy engine. SQLite stores metadata, version relationships, profiles, findings and operation history. Generated private filesystem paths hold original and output bytes; files are never served as static/media. Engine modules have no Django imports.
 
-One dataset root has immutable versions and a current version pointer. Preview binds an operation, parameters, dataset, source version and content hash; apply requires explicit confirmation and rejects mismatches/staleness. Downloads are controlled endpoints. Local deployment binds loopback; authentication and public multi-user hosting are deferred.
+One dataset root has immutable versions and a current version pointer. Preview binds an operation, parameters, dataset, source version and content hash; apply requires explicit confirmation and rejects mismatches/staleness. Downloads are controlled endpoints. Local deployment binds loopback. The user-approved public-hosting milestone above adds anonymous owner isolation and PostgreSQL-backed private file storage; full user accounts remain deferred.
 
 ## Feature breakdown and traceability
 

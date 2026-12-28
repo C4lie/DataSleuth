@@ -6,12 +6,18 @@ export default function Upload({
   onUploaded,
   maxBytes = 20971520,
   disabled = false,
+  publicMode = false,
 }) {
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
+  const [consent, setConsent] = useState(false)
   async function submit(file) {
     if (!file || busy || disabled) return
+    if (publicMode && !consent) {
+      setError('Read and confirm the storage notice before uploading.')
+      return
+    }
     if (!file.name.toLowerCase().endsWith('.csv')) {
       setError('Select a .csv file.')
       return
@@ -36,6 +42,17 @@ export default function Upload({
   return (
     <section aria-labelledby="upload-title">
       <h2 id="upload-title">Start with a CSV</h2>
+      {publicMode && (
+        <label>
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+          />{' '}
+          I understand uploads use hosted storage, expire after 24 hours, and
+          should contain no sensitive data.
+        </label>
+      )}
       <div
         className="dropzone"
         onDragOver={(e) => e.preventDefault()}
@@ -55,7 +72,7 @@ export default function Upload({
             aria-label="Choose CSV file"
             type="file"
             accept=".csv,text/csv"
-            disabled={busy || disabled}
+            disabled={busy || disabled || (publicMode && !consent)}
             onChange={(e) => {
               submit(e.target.files[0])
               e.target.value = ''
@@ -74,9 +91,15 @@ export default function Upload({
       )}
       {error && <p role="alert">{error}</p>}
       <p className="muted">
-        Files stay in private storage on this machine. This local single-user
-        app has no login. Files remain until manually removed; no automatic
-        deletion is claimed.
+        {publicMode ? (
+          'Uploads are private to this browser session and expire after 24 hours. Clearing cookies loses access. Use non-sensitive data for this free demo. Hosting providers process and store your uploads; deletion runs periodically after expiry.'
+        ) : (
+          <>
+            Files stay in private storage on this machine. This local
+            single-user app has no login. Files remain until manually removed;
+            no automatic deletion is claimed.
+          </>
+        )}
       </p>
     </section>
   )

@@ -4,7 +4,7 @@ import Findings from './components/Findings'
 import CleaningPreview from './components/CleaningPreview'
 import History from './components/History'
 import Icon from './components/Icon'
-import { api, uploadCsv } from './services/api'
+import { api, session, uploadCsv } from './services/api'
 import useDataset from './hooks/useDataset'
 import UploadPage from './pages/UploadPage'
 
@@ -36,6 +36,8 @@ export default function App() {
   const [tab, setTab] = useState('upload')
   const [notice, setNotice] = useState('')
   const [maxBytes, setMaxBytes] = useState(20971520)
+  const [publicMode, setPublicMode] = useState(false)
+  const [sessionReady, setSessionReady] = useState(false)
 
   async function uploaded(data, nextTab = 'overview') {
     setError('')
@@ -127,6 +129,19 @@ export default function App() {
   }
   useEffect(() => {
     let active = true
+    session()
+      .then((data) => {
+        if (active) {
+          setPublicMode(data.public_mode)
+          setSessionReady(true)
+        }
+      })
+      .catch(() => {
+        if (active)
+          setError(
+            'Your browser session could not be started. Reload to retry.',
+          )
+      })
     api('health/')
       .then((data) => {
         if (active) {
@@ -149,7 +164,7 @@ export default function App() {
       active = false
     }
   }, [])
-  const disabled = busy || loading
+  const disabled = busy || loading || !sessionReady
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
@@ -188,7 +203,7 @@ export default function App() {
           ))}
         </nav>
         <div className="recent">
-          <span className="nav-caption">RECENT LOCAL DATASETS</span>
+          <span className="nav-caption">YOUR RECENT DATASETS</span>
           {recent.length ? (
             recent.map((d) => (
               <button
@@ -218,7 +233,9 @@ export default function App() {
             <br />
             Every original is preserved.
           </p>
-          <span className="local-label">LOCAL · SINGLE USER</span>
+          <span className="local-label">
+            {publicMode ? 'PRIVATE BROWSER SESSION' : 'LOCAL · SINGLE USER'}
+          </span>
         </div>
       </aside>
       <div className="workspace">
@@ -263,6 +280,7 @@ export default function App() {
               maxBytes={maxBytes}
               disabled={disabled}
               onSample={loadSample}
+              publicMode={publicMode}
             />
           ) : (
             <>

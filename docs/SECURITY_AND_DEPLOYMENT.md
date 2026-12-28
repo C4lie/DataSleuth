@@ -2,7 +2,9 @@
 
 ## Supported deployment boundary
 
-This release is a **local single-user MVP**, bound to loopback. There is no login, ownership model, public demo deployment or multi-user access control. Anyone who can reach its API can read and change its datasets. Do not expose Django/Vite development servers to a LAN or the Internet. A shared machine's operating-system permissions determine who can read private local files.
+Local mode is single-user, bound to loopback, without access control. Do not expose local development servers to a LAN or the Internet. Public mode adds signed anonymous browser sessions and owner-scoped access on every dataset endpoint. There is no account recovery: clearing cookies loses access. This is a disposable portfolio demo, unsuitable for sensitive or regulated data. Public deployment verification is pending.
+
+Hosted settings fail closed on Vercel unless public mode, debug-off, an explicit PostgreSQL connection and database file storage are configured. Strong persistent signing keys are required. Vercel terminates HTTPS; only that platform's forwarded protocol is trusted. Hostnames are restricted to deployment/project URLs and explicit configured hosts. Cookies are Secure, HttpOnly and SameSite Strict. CSRF is enforced on anonymous writes, alongside exact Origin/Host checks. Dataset UUIDs do not authorize access. No private dataset response is cached.
 
 ## Implemented controls and evidence
 
@@ -22,24 +24,24 @@ This release is a **local single-user MVP**, bound to loopback. There is no logi
 
 CSV protection is conservative and changes exported values, including negative-number strings. It is not a universal guarantee across spreadsheet applications, especially after saving and reopening. Users see this limitation before download. See [OWASP CSV Injection guidance](https://community.owasp.org/attacks/CSV_Injection). Never enable formulas/macros on untrusted data.
 
-The guard permits clients without an Origin header for local API tools. It is not authentication or authorization. Client-side validation is advisory; server controls remain authoritative.
+Local API tools can omit Origin; public writes still require the signed visitor session and CSRF token. Client-side validation is advisory; server controls remain authoritative.
 
-## Privacy, retention and recovery
+## Public privacy, limits and storage
 
-Files are stored in `storage/originals` and `storage/outputs`, outside public serving. SQLite holds filenames, diagnostic metadata, bounded examples and operation parameters. Data is not sent to external AI services. The app uses system fonts and requires no external font service.
+Supabase Free PostgreSQL stores originals, outputs, profiles and audit records in a non-public `datasleuth` schema. File bytes live in a separate table with generated names and integrity hashes. No public Storage bucket, media URL, Supabase browser client or service-role key is used. RLS and schema/table grants deny anon/authenticated access. The runtime login has only required dataset DML privileges; the migration login is disabled between releases. TLS checks the provider CA and database hostname (`verify-full`). Credentials are kept in provider secret stores and ignored local configuration.
 
-Files and history remain until manually removed. No automated retention/deletion is implemented or claimed. To erase **all** local datasets: stop servers, save any wanted exports, remove those two private directories and `backend/db.sqlite3`, then run migrations. This also removes all profiles/history. Selective deletion is deferred with accounts/retention work. Do not remove only the source file of an existing record: integrity checks will reject missing or changed files.
+The hosting providers process/store uploaded data under their own policies; this is not end-to-end encryption. Anyone with this browser session or access to the hosting/database account can access its data. Protect provider accounts with MFA and rotate credentials after any suspected compromise. There is no independent penetration-test certification or guarantee against compromise or denial of service.
 
-Back up private storage and SQLite together while the app is stopped. Restore them together, run migrations and verify hashes/downloads. Crash/power-loss orphan reconciliation, disk quotas and scheduled cleanup remain future operational work; normal caught failures clean up their new file. No independent penetration test or concurrency load test has been performed.
+Hosted limits: 4 MiB CSV uploads/outputs/downloads, 30,000 rows, 100 columns, 300,000 cells, five cleaned versions, three datasets per visitor, twenty datasets globally, 100 MiB total stored file bytes. Database-backed counters enforce shared and per-IP request, processing and download rates across serverless instances. IP subjects are stored only as keyed hashes in short-lived buckets. Limits can affect legitimate shared-network traffic and do not remove provider quotas or attack risks. Default Vercel firewall protections apply; custom/paid firewall protections are not claimed.
 
-## Before any hosted deployment
+Dataset access expires 24 hours after upload. Daily bearer-authorized cleanup and upload-triggered cleanup remove expired public records/files. Physical cleanup can lag expiry; database/provider recovery retention is separate. No personal data should be uploaded. Local unowned datasets remain until manually removed. Original versions stay unchanged for the dataset lifetime; expiration deletes the whole dataset with its history.
 
-1. Decide whether it is a trusted, access-restricted single-user demo or a multi-user service. Add and test authentication/ownership before public multi-user use. Do not treat opaque UUIDs as authorization.
-2. Install patched supported Python/Node runtimes and re-run pinned dependencies, tests/build and dependency audits on the host. Local verification used Windows/Python 3.11.9/Node 24.0.2; [hosted Linux CI](https://github.com/C4lie/DataSleuth/actions/runs/50591444461) also passed installation, lint, format, migration, test and build checks.
-3. Set `DJANGO_DEBUG=0`, a cryptographically random persistent `DJANGO_SECRET_KEY` of at least 50 characters, explicit `DJANGO_ALLOWED_HOSTS`, and an absolute private persistent `DATASLEUTH_STORAGE` directory. Never commit the key. Changing it invalidates outstanding previews.
-4. Serve the built frontend and `/api` under one HTTPS origin. Preserve the public Host header; configure proxy HTTPS trust only for a controlled proxy. Use a production WSGI server. `runserver` and Vite are development tools.
-5. Enforce a reverse-proxy request cap (for example 21 MiB to allow multipart overhead for a 20 MiB file), request timeouts, rate limits and private storage quotas. Django additionally enforces actual file bytes. Do not mount uploads as static/media.
-6. Persist both database and private storage; configure retention, backup/restore and monitoring before accepting non-disposable data. Consider PostgreSQL/object storage only under an approved later scope.
-7. Run `python backend/manage.py check --deploy`, resolve host-specific HTTPS/HSTS/proxy settings, then smoke-test upload → profile → findings → recommendations → preview → confirm → output → export/log. Verify original hashes and safe error responses on the actual host.
+Local storage and SQLite must be backed up/restored together while the app is stopped. Hosted data is deliberately disposable; paid backups, guaranteed recovery and an uptime SLA are not configured. PostgreSQL file bytes and version metadata commit atomically. Storage capacity is checked under a database row lock. Unexpected failures return safe errors and log error categories, not raw cells or credentials.
 
-No deployment is claimed. Docker, queues and distributed services were deliberately omitted until a real hosting or performance need exists.
+## Deployment preparation and verification
+
+Vercel Hobby runs the Vite frontend and Django WSGI backend in one Services project (Beta), preserving the public origin. Supabase Free supplies PostgreSQL. Free accounts may pause or hit quotas; no upgrade, paid add-on or custom domain has been purchased. Local defaults remain 20 MiB and SQLite/filesystem storage.
+
+See [deployment runbook](DEPLOYMENT.md), [API contracts](API_DOCUMENTATION.md) and [test report](TEST_REPORT.md). Source SQL under `docs/deployment` bootstraps the private schema and runtime grants without embedding passwords. Django migrations own the application schema. Re-enable the migration login only for a reviewed migration, then disable it again; never place migration credentials in runtime environment variables.
+
+Before public promotion: pass backend/frontend tests and build, `check --deploy`, real hosted HTTP and browser flow, two-visitor isolation, missing-CSRF rejection, original hash preservation and download/security-header checks. Do not claim public deployment until its URL has been verified. Roll back code through Vercel to a known-good release; never automatically roll back database migrations containing user data.

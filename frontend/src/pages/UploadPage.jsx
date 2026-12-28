@@ -6,6 +6,7 @@ export default function UploadPage({
   maxBytes,
   disabled,
   onSample,
+  publicMode,
 }) {
   return (
     <>
@@ -38,6 +39,7 @@ export default function UploadPage({
             onUploaded={onUploaded}
             maxBytes={maxBytes}
             disabled={disabled}
+            publicMode={publicMode}
           />
           <div className="sample-row">
             <span>Just exploring?</span>

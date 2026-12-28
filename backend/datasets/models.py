@@ -5,6 +5,7 @@ from django.db import models
 
 class Dataset(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.UUIDField(null=True, db_index=True, editable=False)
     original_filename = models.CharField(max_length=255)
     file_size = models.PositiveIntegerField()
     latest_version = models.ForeignKey(
@@ -51,3 +52,19 @@ class CleaningOperation(models.Model):
     affected_rows = models.PositiveIntegerField()
     result = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class StoredFile(models.Model):
+    name = models.CharField(primary_key=True, max_length=100)
+    content = models.BinaryField()
+    size = models.PositiveIntegerField()
+
+
+class StorageBudget(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+
+
+class RateBucket(models.Model):
+    key = models.CharField(primary_key=True, max_length=64)
+    count = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)
