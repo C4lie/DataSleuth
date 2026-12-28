@@ -1,10 +1,10 @@
 # Public deployment runbook
 
-Status: preparation; protected preview and public production verification pending.
+Status: protected build passed; public production is blocked on the user-requested Supabase organization reconnection and exact transaction-pooler host.
 
 ## Free services
 
-Vercel Hobby project `datasleuth` in `chandrils`; Supabase Free project `DataSleuth` in the explicitly selected connected organization, Mumbai region. Existing projects were not changed. No paid add-ons or upgrades. Vercel Services is Beta. Provider limits and pausing can interrupt service; this is a disposable portfolio demo.
+Vercel Hobby project `datasleuth` in `chandrils`. An initial Supabase Free DataSleuth project was prepared in the previously approved connected organization, Mumbai region. The user subsequently selected organization `prizxbiknsnidxcxzike`; connector reconnection is required before creating the intended project there. No public application uses the initial project. Existing projects were not changed. No paid add-ons or upgrades. Vercel Services is Beta. Provider limits and pausing can interrupt service; this is a disposable portfolio demo.
 
 React and Django deploy atomically under one HTTPS origin using root `vercel.json`. Vercel runs the backend as WSGI; production never uses Django runserver or Vite dev. Python 3.12 and Node 22 are selected for hosting. SQLite/private filesystem remain the local defaults.
 
@@ -34,6 +34,6 @@ Daily `/api/maintenance/` uses the configured cron bearer token. Upload also rem
 
 ## Current evidence
 
-53 backend and 13 frontend tests passed locally. Real PostgreSQL runtime-role upload, signed cleaning, export and foreign-access rejection passed with preserved original bytes and denied runtime DDL. Public HTTP/browser and cron execution evidence remain pending. No deployment success is claimed yet.
+55 backend and 13 frontend tests passed locally. Real PostgreSQL runtime-role upload, signed cleaning, export and foreign-access rejection passed with preserved original bytes and denied runtime DDL. Public HTTP/browser and cron execution evidence remain pending. No deployment success is claimed yet.
 
 Production check currently reports two HSTS policy advisories: includeSubDomains and preload are intentionally not enabled for arbitrary operator domains. HTTPS redirection, secure cookies and one-year HSTS are enabled. A vendor-owned hostname is not submitted to the preload list by this project. Review subdomain ownership before expanding that policy.

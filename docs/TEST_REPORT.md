@@ -61,6 +61,8 @@ Five-user finding/recommendation comprehension targets, beginner usability obser
 
 ## Public deployment preparation — 28 December 2026
 
-53 backend tests pass, including private two-visitor endpoint isolation, anonymous CSRF enforcement, cookie tampering, expiry, database-file rollback, quota/capacity, rate limiting, cron authorization and production headers/TLS configuration. 13 frontend tests pass, including shared session bootstrap and CSRF headers. Frontend workflow test now waits for its session to be ready before choosing a file, matching the disabled UI state.
+55 backend tests pass, including private two-visitor endpoint isolation, anonymous CSRF enforcement, cookie tampering, expiry, database-file rollback, quota/capacity, rate limiting, cron authorization and production headers/TLS configuration. 13 frontend tests pass, including shared session bootstrap and CSRF headers. Frontend workflow test now waits for its session to be ready before choosing a file, matching the disabled UI state.
 
 A real PostgreSQL synthetic check passed upload, preview, explicit approval, immutable output, safe download and rejection of a second visitor. Original stored bytes were unchanged; runtime schema creation was denied. TLS validated the Supabase CA and hostname. The migration role was disabled after migrations. No public HTTP deployment or external penetration test has passed yet.
+
+Hosted GitHub Actions passed for `a3bb73a`: https://github.com/C4lie/DataSleuth/actions/runs/52243284136. Vercel Services protected build completed in 12 seconds. Its API database connection is not working without the pooler host; no public promotion occurred. The user selected another Supabase organization and account reconnection is pending. Added two further local regression tests for unavailable-database safe errors and safe-export capacity before persistence (55 backend total).

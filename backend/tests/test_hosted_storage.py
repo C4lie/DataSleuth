@@ -1,7 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.db import IntegrityError
+from django.db import IntegrityError, OperationalError
 from django.test import override_settings
 from django.utils import timezone
 
@@ -12,6 +12,22 @@ from tests.test_public_access import PublicAccessTests
 
 @override_settings(FILE_STORAGE="database", PUBLIC_MODE=True)
 class HostedStorageTests(PublicAccessTests):
+    def test_safe_export_limit_is_checked_before_persistence(self):
+        client, csrf = self.visitor()
+        with override_settings(MAX_DOWNLOAD_BYTES=1):
+            self.assertEqual(self.upload(client, csrf).status_code, 400)
+        self.assertEqual(StoredFile.objects.count(), 0)
+
+    def test_unavailable_database_returns_private_safe_error(self):
+        with patch(
+            "datasets.middleware.check_request",
+            side_effect=OperationalError("private connection detail"),
+        ):
+            response = self.client.get("/api/health/")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response["Cache-Control"], "no-store")
+        self.assertNotIn("private connection detail", response.content.decode())
+
     def test_quota_and_failed_upload_leave_no_files(self):
         client, csrf = self.visitor()
         with override_settings(MAX_STORAGE_BYTES=1):

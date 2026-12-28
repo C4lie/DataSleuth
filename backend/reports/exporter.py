@@ -2,6 +2,8 @@ import csv
 
 import pandas as pd
 
+from engine.validators import DataError
+
 
 def dangerous(value: str) -> bool:
     first = next(
@@ -32,3 +34,10 @@ def safe_csv(frame: pd.DataFrame) -> tuple[bytes, int]:
         ),
         count,
     )
+
+
+def validate_export_size(frame: pd.DataFrame, maximum: int) -> None:
+    if len(safe_csv(frame)[0]) > maximum:
+        raise DataError(
+            "The spreadsheet-safe CSV exceeds the hosted download limit. Use a smaller dataset locally."
+        )

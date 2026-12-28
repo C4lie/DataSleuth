@@ -3,6 +3,7 @@ import time
 import uuid
 
 from django.conf import settings
+from django.db import OperationalError
 from django.http import JsonResponse
 from rest_framework.exceptions import Throttled
 
@@ -17,7 +18,16 @@ class LocalAPIGuard:
         self.get_response = get_response
 
     def __call__(self, request):
-        response = self.handle(request)
+        try:
+            response = self.handle(request)
+        except OperationalError:
+            logger.warning("Database unavailable during request guard")
+            response = JsonResponse(
+                {
+                    "detail": "The service is temporarily unavailable. Please retry shortly."
+                },
+                status=503,
+            )
         if request.path.startswith("/api/"):
             response["Cache-Control"] = "no-store"
         response["X-Content-Type-Options"] = "nosniff"

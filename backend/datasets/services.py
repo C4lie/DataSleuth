@@ -4,6 +4,7 @@ from django.db import transaction
 from engine.detectors import detect_issues
 from engine.profiler import profile_dataset
 from engine.validators import DataError, parse_csv
+from reports.exporter import validate_export_size
 
 from .models import Dataset, DatasetVersion
 from .storage import discard_file, lock_storage, save_bytes
@@ -34,6 +35,8 @@ def upload(file, owner=None) -> Dataset:
         settings.MAX_COLUMNS,
         settings.MAX_CELLS,
     )
+    if settings.PUBLIC_MODE:
+        validate_export_size(frame, settings.MAX_DOWNLOAD_BYTES)
     name = None
     try:
         with transaction.atomic():
